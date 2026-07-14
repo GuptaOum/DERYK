@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Search,
   Sidebar as SidebarIcon,
@@ -33,6 +33,12 @@ export default function MissionControl() {
   const [missionText, setMissionText] = useState('');
   const [sending, setSending] = useState(false);
 
+  // Active conversation
+  const [activeChatId, setActiveChatId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [streamingReply, setStreamingReply] = useState(null);
+  const endRef = useRef(null);
+
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
   const displayName = user?.display_name || user?.email || 'User';
@@ -43,16 +49,72 @@ export default function MissionControl() {
     api.listChats(token).then(setChats).catch(() => {});
   }, [token]);
 
-  const handleSend = async () => {
-    const title = missionText.trim();
-    if (!title || sending) return;
-    setSending(true);
+  // Auto-scroll to the newest message while a conversation is open
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, streamingReply]);
+
+  const openChat = async (chatId) => {
+    setActiveChatId(chatId);
+    setMobileOpen(false);
+    setStreamingReply(null);
+    setMessages([]);
     try {
-      const chat = await api.createChat(token, title);
-      setChats((prev) => [chat, ...prev]);
-      setMissionText('');
+      const msgs = await api.listMessages(token, chatId);
+      setMessages(msgs);
     } catch {
-      // leave the input as-is so the user can retry
+      // leave the thread empty if it fails to load
+    }
+  };
+
+  const newChat = () => {
+    setActiveChatId(null);
+    setMessages([]);
+    setStreamingReply(null);
+    setMissionText('');
+  };
+
+  const streamReplyInto = async (chatId, content) => {
+    let assistantText = '';
+    setStreamingReply('');
+    await api.sendMessageStream(token, chatId, content, {
+      onDelta: (delta) => {
+        assistantText += delta;
+        setStreamingReply(assistantText);
+      },
+      onDone: (payload) => {
+        setMessages((prev) => [
+          ...prev,
+          { id: payload.message_id, role: 'assistant', content: assistantText },
+        ]);
+        setStreamingReply(null);
+      },
+    });
+  };
+
+  const handleSend = async () => {
+    const content = missionText.trim();
+    if (!content || sending) return;
+    setSending(true);
+    setMissionText('');
+
+    // Optimistically show the user's message
+    setMessages((prev) => [...prev, { id: `local-${Date.now()}`, role: 'user', content }]);
+
+    try {
+      let chatId = activeChatId;
+      // First message: create the chat (title = first message) and open it
+      if (!chatId) {
+        const chat = await api.createChat(token, content);
+        chatId = chat.id;
+        setChats((prev) => [chat, ...prev]);
+        setActiveChatId(chatId);
+      }
+      await streamReplyInto(chatId, content);
+    } catch {
+      // roll the optimistic user message back on failure
+      setMessages((prev) => prev.filter((m) => m.content !== content || m.role !== 'user'));
+      setStreamingReply(null);
     } finally {
       setSending(false);
     }
@@ -79,6 +141,7 @@ export default function MissionControl() {
   const handleDeleteChat = async (chatId) => {
     const previous = chats;
     setChats((prev) => prev.filter((c) => c.id !== chatId));
+    if (chatId === activeChatId) newChat();
     try {
       await api.deleteChat(token, chatId);
     } catch {
@@ -86,6 +149,58 @@ export default function MissionControl() {
       setChats(previous);
     }
   };
+
+  const inConversation = activeChatId !== null;
+
+  const composer = (
+    <div className="input-wrap relative w-full max-w-2xl mx-auto">
+      <div className="input-glow" />
+      <div className="input-card relative w-full min-h-[110px] bg-[#141922]/80 rounded-[20px] flex flex-col justify-between pt-4 pb-3 px-4 sm:px-6 border border-white/[0.08] backdrop-blur-md">
+        <input
+          type="text"
+          placeholder="what is your mission ?"
+          value={missionText}
+          onChange={(e) => setMissionText(e.target.value)}
+          onKeyDown={handleInputKeyDown}
+          className="w-full bg-transparent border-none outline-none text-base sm:text-lg font-semibold text-white/50"
+        />
+
+        <div className="flex items-center justify-end w-full gap-3 mt-auto flex-wrap">
+          <span className="text-sm text-white/70 flex items-center cursor-pointer transition-colors mr-1">
+            Mission Agent <span className="ml-1 text-[9px] border border-gray-500 rounded px-1 py-0.5">v</span>
+          </span>
+
+          <button
+            onClick={handleSend}
+            disabled={sending || !missionText.trim()}
+            className="w-8 h-7 rounded-lg bg-[#6495ED] flex items-center justify-center hover:brightness-110 hover:-translate-y-px transition-all cursor-pointer border-none outline-none disabled:opacity-50 shadow-[0_4px_14px_rgba(100,149,237,0.35)]"
+          >
+            <ArrowUp size={16} strokeWidth={2.5} className="text-[#1E1E1E]" />
+          </button>
+
+          <span className="relative flex items-center justify-center">
+            {listening && <span className="mic-ring" />}
+            <Mic
+              size={18}
+              strokeWidth={1.5}
+              onClick={micSupported ? toggleMic : undefined}
+              title={
+                micSupported
+                  ? listening
+                    ? 'Listening... click to stop'
+                    : 'Search by voice'
+                  : 'Voice input is not supported in this browser'
+              }
+              className={`transition-colors relative ${
+                micSupported ? 'cursor-pointer hover:text-gray-200' : 'cursor-not-allowed opacity-40'
+              } ${listening ? 'text-red-400' : 'text-white'}`}
+            />
+          </span>
+          <AudioLines size={18} strokeWidth={1.5} className="text-white cursor-pointer hover:text-gray-200 transition-colors" />
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="flex h-screen w-full bg-[#070B11] overflow-hidden text-white font-sans">
@@ -145,7 +260,10 @@ export default function MissionControl() {
           {/* Chat History Section */}
           {sidebarOpen && (
             <div className="flex flex-col flex-1 mt-8 overflow-hidden">
-              <div className="flex items-center px-[18px] mb-6 text-[#94A3B8] hover:text-white cursor-pointer transition-colors">
+              <div
+                onClick={newChat}
+                className="flex items-center px-[18px] mb-6 text-[#94A3B8] hover:text-white cursor-pointer transition-colors"
+              >
                 <Plus size={16} className="mr-2" />
                 <span className="text-sm font-medium">New chat</span>
               </div>
@@ -154,10 +272,19 @@ export default function MissionControl() {
                   <span className="text-[0.8rem] text-[#5b6472]">No missions yet — type one below to get started.</span>
                 )}
                 {chats.map((chat) => (
-                  <div key={chat.id} className="fade-up flex justify-between items-center text-[0.85rem] text-[#94A3B8] cursor-pointer hover:text-white group transition-colors">
+                  <div
+                    key={chat.id}
+                    onClick={() => openChat(chat.id)}
+                    className={`fade-up flex justify-between items-center text-[0.85rem] cursor-pointer group transition-colors ${
+                      chat.id === activeChatId ? 'text-white' : 'text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
                     <span className="truncate mr-2 flex-1">{chat.title}</span>
                     <button
-                      onClick={() => handleDeleteChat(chat.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteChat(chat.id);
+                      }}
                       title="Delete chat"
                       className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-[#94A3B8] hover:text-red-400 border-none bg-transparent outline-none cursor-pointer p-0"
                     >
@@ -191,14 +318,16 @@ export default function MissionControl() {
 
       {/* Main Content Area */}
       <div className="main-content flex-1 flex flex-col relative min-w-0">
-        {/* Animated background rings */}
-        <div className="bg-circles">
-          <div className="bg-ring bg-ring-1" />
-          <div className="bg-ring bg-ring-2" />
-          <div className="bg-ring bg-ring-3" />
-          <div className="orbit orbit-1"><span className="orbit-dot orbit-dot-blue" /></div>
-          <div className="orbit orbit-2"><span className="orbit-dot orbit-dot-green" /></div>
-        </div>
+        {/* Animated background rings (welcome screen only) */}
+        {!inConversation && (
+          <div className="bg-circles">
+            <div className="bg-ring bg-ring-1" />
+            <div className="bg-ring bg-ring-2" />
+            <div className="bg-ring bg-ring-3" />
+            <div className="orbit orbit-1"><span className="orbit-dot orbit-dot-blue" /></div>
+            <div className="orbit orbit-2"><span className="orbit-dot orbit-dot-green" /></div>
+          </div>
+        )}
 
         {/* Header */}
         <div className="fade-up flex justify-between items-center p-4 sm:p-6 w-full relative z-10">
@@ -221,79 +350,62 @@ export default function MissionControl() {
           </div>
         </div>
 
-        {/* Center Content */}
-        <div className="flex-1 flex flex-col items-center justify-center relative z-10 w-full px-4 sm:px-8 pb-16 sm:pb-32">
-
-          <h1 className="neuton-font fade-up d-1 font-normal text-3xl sm:text-4xl md:text-5xl mb-6 text-center">
-            Hello {displayName}
-          </h1>
-
-          {/* Chat Input */}
-          <div className="input-wrap relative w-full max-w-2xl fade-up d-2">
-            <div className="input-glow" />
-            <div className="input-card relative w-full min-h-[130px] bg-[#141922]/80 rounded-[20px] flex flex-col justify-between pt-4 pb-3 px-4 sm:px-6 border border-white/[0.08] backdrop-blur-md">
-              <input
-                type="text"
-                placeholder="what is your mission ?"
-                value={missionText}
-                onChange={(e) => setMissionText(e.target.value)}
-                onKeyDown={handleInputKeyDown}
-                className="w-full bg-transparent border-none outline-none text-base sm:text-lg font-semibold text-white/50"
-              />
-
-              <div className="flex items-center justify-end w-full gap-3 mt-auto flex-wrap">
-                <span className="text-sm text-white/70 flex items-center cursor-pointer transition-colors mr-1">
-                  Mission Agent <span className="ml-1 text-[9px] border border-gray-500 rounded px-1 py-0.5">v</span>
-                </span>
-
-                <button
-                  onClick={handleSend}
-                  disabled={sending || !missionText.trim()}
-                  className="w-8 h-7 rounded-lg bg-[#6495ED] flex items-center justify-center hover:brightness-110 hover:-translate-y-px transition-all cursor-pointer border-none outline-none disabled:opacity-50 shadow-[0_4px_14px_rgba(100,149,237,0.35)]"
-                >
-                  <ArrowUp size={16} strokeWidth={2.5} className="text-[#1E1E1E]" />
-                </button>
-
-                <span className="relative flex items-center justify-center">
-                  {listening && <span className="mic-ring" />}
-                  <Mic
-                    size={18}
-                    strokeWidth={1.5}
-                    onClick={micSupported ? toggleMic : undefined}
-                    title={
-                      micSupported
-                        ? listening
-                          ? 'Listening... click to stop'
-                          : 'Search by voice'
-                        : 'Voice input is not supported in this browser'
-                    }
-                    className={`transition-colors relative ${
-                      micSupported ? 'cursor-pointer hover:text-gray-200' : 'cursor-not-allowed opacity-40'
-                    } ${listening ? 'text-red-400' : 'text-white'}`}
-                  />
-                </span>
-                <AudioLines size={18} strokeWidth={1.5} className="text-white cursor-pointer hover:text-gray-200 transition-colors" />
+        {inConversation ? (
+          /* ---- Conversation view ---- */
+          <div className="flex-1 flex flex-col min-h-0 relative z-10">
+            <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
+              <div className="mx-auto w-full max-w-2xl flex flex-col gap-5">
+                {messages.map((m) => (
+                  <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                        m.role === 'user'
+                          ? 'bg-[#6495ED] text-[#0d1420] font-medium'
+                          : 'bg-white/[0.06] text-white/90 border border-white/[0.06]'
+                      }`}
+                    >
+                      {m.content}
+                    </div>
+                  </div>
+                ))}
+                {streamingReply !== null && (
+                  <div className="flex justify-start">
+                    <div className="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap bg-white/[0.06] text-white/90 border border-white/[0.06]">
+                      {streamingReply || <span className="text-white/40">…</span>}
+                    </div>
+                  </div>
+                )}
+                <div ref={endRef} />
               </div>
             </div>
+            <div className="w-full px-4 sm:px-8 pb-6">{composer}</div>
           </div>
+        ) : (
+          /* ---- Welcome / new-chat screen ---- */
+          <div className="flex-1 flex flex-col items-center justify-center relative z-10 w-full px-4 sm:px-8 pb-16 sm:pb-32">
+            <h1 className="neuton-font fade-up d-1 font-normal text-3xl sm:text-4xl md:text-5xl mb-6 text-center">
+              Hello {displayName}
+            </h1>
 
-          {/* Pill Suggestions */}
-          <div className="flex flex-wrap justify-center gap-3 mt-4 w-full max-w-2xl">
-            <button onClick={() => setMissionText('Diagnose a telemetry anomaly')} className="pill-button fade-up d-3">
-              <ActivitySquare size={12} />
-              Diagnose a telemetry anomaly
-            </button>
-            <button onClick={() => setMissionText('Plan a fleet mission')} className="pill-button fade-up d-4">
-              <Zap size={12} />
-              Plan a fleet mission
-            </button>
-            <button onClick={() => setMissionText('How PIMS retrieval works')} className="pill-button fade-up d-5">
-              <Clock size={12} />
-              How PIMS retrieval works
-            </button>
+            <div className="fade-up d-2 w-full">{composer}</div>
+
+            {/* Pill Suggestions */}
+            <div className="flex flex-wrap justify-center gap-3 mt-4 w-full max-w-2xl">
+              <button onClick={() => setMissionText('Diagnose a telemetry anomaly')} className="pill-button fade-up d-3">
+                <ActivitySquare size={12} />
+                Diagnose a telemetry anomaly
+              </button>
+              <button onClick={() => setMissionText('Plan a fleet mission')} className="pill-button fade-up d-4">
+                <Zap size={12} />
+                Plan a fleet mission
+              </button>
+              <button onClick={() => setMissionText('How PIMS retrieval works')} className="pill-button fade-up d-5">
+                <Clock size={12} />
+                How PIMS retrieval works
+              </button>
+            </div>
           </div>
-
-        </div>
+        )}
       </div>
 
     </div>

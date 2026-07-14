@@ -42,4 +42,43 @@ export const api = {
     request('/chats', { method: 'POST', token, body: JSON.stringify({ title }) }),
   deleteChat: (token, chatId) =>
     request(`/chats/${chatId}`, { method: 'DELETE', token }),
+  listMessages: (token, chatId) => request(`/chats/${chatId}/messages`, { token }),
+
+  // Posts a message and consumes the Server-Sent Events reply stream.
+  // Calls onDelta(text) for each streamed chunk and onDone({message_id}) at the end.
+  sendMessageStream: async (token, chatId, content, { onDelta, onDone } = {}) => {
+    const res = await fetch(`${API_URL}/chats/${chatId}/messages`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ content }),
+    });
+    if (!res.ok || !res.body) throw new Error('Failed to send message');
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split('\n\n');
+      buffer = events.pop() ?? ''; // keep any partial event for the next chunk
+      for (const evt of events) {
+        const line = evt.trim();
+        if (!line.startsWith('data:')) continue;
+        let payload;
+        try {
+          payload = JSON.parse(line.slice(5).trim());
+        } catch {
+          continue;
+        }
+        if (payload.delta) onDelta?.(payload.delta);
+        if (payload.done) onDone?.(payload);
+      }
+    }
+  },
 };
