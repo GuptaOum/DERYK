@@ -1,25 +1,29 @@
 import os
 from datetime import datetime, timedelta, timezone
 
+import bcrypt
 from dotenv import load_dotenv
 from jose import jwt
-from passlib.context import CryptContext
 
 load_dotenv()
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 SECRET_KEY = os.environ["JWT_SECRET"]
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 1 week
 
 
+def _to_bytes(password: str) -> bytes:
+    # bcrypt only uses the first 72 bytes; longer inputs raise on bcrypt 5.x,
+    # so truncate defensively (matches bcrypt's own behavior).
+    return password.encode("utf-8")[:72]
+
+
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(_to_bytes(password), bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    return bcrypt.checkpw(_to_bytes(plain_password), hashed_password.encode("utf-8"))
 
 
 def create_access_token(subject: str) -> str:
