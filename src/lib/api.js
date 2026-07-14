@@ -15,7 +15,9 @@ async function request(path, { token, ...options } = {}) {
     const message = Array.isArray(data?.detail)
       ? data.detail.map((d) => d.msg).join(', ')
       : data?.detail || 'Request failed';
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = res.status;
+    throw error;
   }
   return data;
 }
@@ -40,8 +42,16 @@ export const api = {
   listChats: (token) => request('/chats', { token }),
   createChat: (token, title) =>
     request('/chats', { method: 'POST', token, body: JSON.stringify({ title }) }),
-  deleteChat: (token, chatId) =>
-    request(`/chats/${chatId}`, { method: 'DELETE', token }),
+  deleteChat: async (token, chatId) => {
+    try {
+      return await request(`/chats/${chatId}`, { method: 'DELETE', token });
+    } catch (error) {
+      // 404 = the chat is already gone, which is exactly what delete wants.
+      // Treat it as success so the UI doesn't resurrect the deleted row.
+      if (error.status === 404) return null;
+      throw error;
+    }
+  },
   listMessages: (token, chatId) => request(`/chats/${chatId}/messages`, { token }),
 
   // Posts a message and consumes the Server-Sent Events reply stream.
