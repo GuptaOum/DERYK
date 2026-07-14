@@ -1,7 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { signInWithPopup } from 'firebase/auth';
 import { api } from '../lib/api';
-import { getFirebaseAuth, googleProvider } from '../lib/firebase';
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'deryk_token';
@@ -44,6 +42,12 @@ export function AuthProvider({ children }) {
   };
 
   const signInWithGoogle = async () => {
+    // Lazy-load the Firebase SDK only when Google sign-in is actually used,
+    // so it stays out of the initial page bundle.
+    const [{ signInWithPopup }, { getFirebaseAuth, googleProvider }] = await Promise.all([
+      import('firebase/auth'),
+      import('../lib/firebase'),
+    ]);
     const result = await signInWithPopup(getFirebaseAuth(), googleProvider);
     const idToken = await result.user.getIdToken();
     const data = await api.googleAuth(idToken);
