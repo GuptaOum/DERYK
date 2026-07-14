@@ -77,7 +77,6 @@ export default function MissionControl() {
   };
 
   const handleDeleteChat = async (chatId) => {
-    if (!window.confirm('Delete this chat? This cannot be undone.')) return;
     const previous = chats;
     setChats((prev) => prev.filter((c) => c.id !== chatId));
     try {
