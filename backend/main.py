@@ -9,6 +9,7 @@ from jose import JWTError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from agents.graph import run_agent
 from database import Base, engine, get_db
 from firebase_auth import verify_firebase_id_token
 from models import Chat, Message, User
@@ -169,13 +170,6 @@ def list_messages(
     return chat.messages
 
 
-# Placeholder reply until the real agent runtime (Bedrock + LangGraph) replaces it.
-_PLACEHOLDER_REPLY = (
-    "This is a placeholder response — the real agent isn't wired up yet, "
-    "but the message pipeline (storage + streaming) is working."
-)
-
-
 def _stream_reply(chat_id: str, reply_text: str):
     db = next(get_db())
     try:
@@ -207,4 +201,7 @@ def create_message(
     db.add(user_message)
     db.commit()
 
-    return StreamingResponse(_stream_reply(str(chat.id), _PLACEHOLDER_REPLY), media_type="text/event-stream")
+    # Run the (currently empty) LangGraph frame to produce the reply.
+    reply_text = run_agent(payload.content)
+
+    return StreamingResponse(_stream_reply(str(chat.id), reply_text), media_type="text/event-stream")
