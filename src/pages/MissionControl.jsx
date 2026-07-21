@@ -15,6 +15,9 @@ import {
   Zap,
   Clock,
   AudioLines,
+  Moon,
+  Sun,
+  ChevronDown,
   LogOut
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -32,6 +35,7 @@ export default function MissionControl() {
   const [chats, setChats] = useState([]);
   const [missionText, setMissionText] = useState('');
   const [sending, setSending] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('deryk-theme') || 'default');
 
   // Active conversation
   const [activeChatId, setActiveChatId] = useState(null);
@@ -40,9 +44,16 @@ export default function MissionControl() {
   const endRef = useRef(null);
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+  const toggleTheme = () => setTheme(theme === 'default' ? 'black' : 'default');
 
   const displayName = user?.display_name || user?.email || 'User';
   const initial = displayName.charAt(0).toUpperCase();
+
+  // Theme lives on the root element so Login/Signup inherit it too
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-black', theme === 'black');
+    localStorage.setItem('deryk-theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     if (!token) return;
@@ -146,6 +157,7 @@ export default function MissionControl() {
       await api.deleteChat(token, chatId);
     } catch {
       // restore on failure so the user doesn't silently lose the row
+      // (a 404 is already swallowed as success inside api.deleteChat)
       setChats(previous);
     }
   };
@@ -153,35 +165,32 @@ export default function MissionControl() {
   const inConversation = activeChatId !== null;
 
   const composer = (
-    <div className="input-wrap relative w-full max-w-2xl mx-auto">
+    <div className="input-wrap relative w-full max-w-[881px] mx-auto">
       <div className="input-glow" />
-      <div className="input-card relative w-full min-h-[110px] bg-[#141922]/80 rounded-[20px] flex flex-col justify-between pt-4 pb-3 px-4 sm:px-6 border border-white/[0.08] backdrop-blur-md">
+      <div className="input-card relative w-full h-[83px] flex items-center justify-between px-4 sm:px-6">
         <input
           type="text"
-          placeholder="what is your mission ?"
+          placeholder="Heyy DERYK..."
           value={missionText}
           onChange={(e) => setMissionText(e.target.value)}
           onKeyDown={handleInputKeyDown}
-          className="w-full bg-transparent border-none outline-none text-base sm:text-lg font-semibold text-white/50"
+          className="flex-1 min-w-0 bg-transparent border-none outline-none text-base sm:text-lg font-semibold text-white placeholder:text-white/50"
         />
 
-        <div className="flex items-center justify-end w-full gap-3 mt-auto flex-wrap">
-          <span className="text-sm text-white/70 flex items-center cursor-pointer transition-colors mr-1">
-            Mission Agent <span className="ml-1 text-[9px] border border-gray-500 rounded px-1 py-0.5">v</span>
-          </span>
-
+        <div className="flex items-center gap-3 flex-shrink-0 ml-3">
           <button
             onClick={handleSend}
             disabled={sending || !missionText.trim()}
-            className="w-8 h-7 rounded-lg bg-[#6495ED] flex items-center justify-center hover:brightness-110 hover:-translate-y-px transition-all cursor-pointer border-none outline-none disabled:opacity-50 shadow-[0_4px_14px_rgba(100,149,237,0.35)]"
+            title="Send"
+            className="w-8 h-8 rounded-lg bg-[#6495ED] flex items-center justify-center hover:brightness-110 hover:-translate-y-px transition-all cursor-pointer border-none outline-none disabled:opacity-50 disabled:hover:translate-y-0 shadow-[0_4px_14px_rgba(100,149,237,0.35)]"
           >
-            <ArrowUp size={16} strokeWidth={2.5} className="text-[#1E1E1E]" />
+            <ArrowUp size={18} strokeWidth={2.5} className="text-[#1E1E1E]" />
           </button>
 
-          <span className="relative flex items-center justify-center">
+          <span className="relative flex items-center justify-center ml-2">
             {listening && <span className="mic-ring" />}
             <Mic
-              size={18}
+              size={20}
               strokeWidth={1.5}
               onClick={micSupported ? toggleMic : undefined}
               title={
@@ -196,14 +205,22 @@ export default function MissionControl() {
               } ${listening ? 'text-red-400' : 'text-white'}`}
             />
           </span>
-          <AudioLines size={18} strokeWidth={1.5} className="text-white cursor-pointer hover:text-gray-200 transition-colors" />
+
+          <AudioLines
+            size={20}
+            strokeWidth={1.5}
+            className="text-white cursor-pointer hover:text-gray-200 transition-colors ml-1"
+          />
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="flex h-screen w-full bg-[#070B11] overflow-hidden text-white font-sans">
+    <div
+      className="flex h-screen w-full overflow-hidden font-sans"
+      style={{ backgroundColor: 'var(--bg-dark)', color: 'var(--text-primary)' }}
+    >
 
       {/* Mobile backdrop */}
       {mobileOpen && (
@@ -298,7 +315,7 @@ export default function MissionControl() {
         </div>
 
         {/* User Profile */}
-        <div className={`p-4 border-t border-[#1F2937] flex items-center ${!sidebarOpen ? 'justify-center' : 'justify-between'}`}>
+        <div className={`p-4 border-t border-[var(--border-color)] flex items-center ${!sidebarOpen ? 'justify-center' : 'justify-between'}`}>
           <div className="flex items-center min-w-0">
             <div className="relative w-8 h-8 rounded-full border border-gray-500 flex items-center justify-center text-sm bg-[#1A2330] flex-shrink-0">
               {initial}
@@ -318,35 +335,34 @@ export default function MissionControl() {
 
       {/* Main Content Area */}
       <div className="main-content flex-1 flex flex-col relative min-w-0">
-        {/* Animated background rings (welcome screen only) */}
-        {!inConversation && (
-          <div className="bg-circles">
-            <div className="bg-ring bg-ring-1" />
-            <div className="bg-ring bg-ring-2" />
-            <div className="bg-ring bg-ring-3" />
-            <div className="orbit orbit-1"><span className="orbit-dot orbit-dot-blue" /></div>
-            <div className="orbit orbit-2"><span className="orbit-dot orbit-dot-green" /></div>
-          </div>
-        )}
 
         {/* Header */}
-        <div className="fade-up flex justify-between items-center p-4 sm:p-6 w-full relative z-10">
+        <div className="fade-up flex justify-between items-center px-4 sm:px-6 h-[64px] w-full relative z-10 shrink-0">
           <div className="flex items-center gap-3">
             <Menu
               size={22}
               className="text-gray-300 cursor-pointer hover:text-white transition-colors md:hidden"
               onClick={() => setMobileOpen(true)}
             />
-            <span className="mc-logo">
-              <img src="/logo.png" alt="DERYK Logo" className="w-[110px] sm:w-[140px] h-auto object-contain" />
-            </span>
+            <img
+              src="/new-logo.png"
+              alt="DERYK Logo"
+              className="h-[18px] w-auto object-contain brightness-0 invert opacity-90 ml-2"
+            />
           </div>
-          <div className="flex items-center gap-4">
-            <div className="status-chip hidden sm:flex">
-              <span className="status-dot" />
-              <span>Systems nominal</span>
+          <div className="flex items-center gap-4 sm:gap-6 mr-2 sm:mr-4">
+            <div className="hidden sm:flex items-center gap-2 cursor-pointer text-gray-400 hover:text-white transition-colors">
+              <span className="text-sm">Mission Agents</span>
+              <ChevronDown size={14} />
             </div>
-            <Bell size={22} className="text-gray-400 cursor-pointer hover:text-white transition-colors mr-2" />
+            <button
+              onClick={toggleTheme}
+              title={theme === 'default' ? 'Switch to black theme' : 'Switch to default theme'}
+              className="text-gray-400 hover:text-white transition-colors cursor-pointer border-none outline-none bg-transparent p-0 flex items-center"
+            >
+              {theme === 'default' ? <Moon size={22} /> : <Sun size={22} />}
+            </button>
+            <Bell size={22} className="text-gray-400 cursor-pointer hover:text-white transition-colors" />
           </div>
         </div>
 
@@ -354,7 +370,7 @@ export default function MissionControl() {
           /* ---- Conversation view ---- */
           <div className="flex-1 flex flex-col min-h-0 relative z-10">
             <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
-              <div className="mx-auto w-full max-w-2xl flex flex-col gap-5">
+              <div className="mx-auto w-full max-w-[881px] flex flex-col gap-5">
                 {messages.map((m) => (
                   <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div
@@ -390,17 +406,17 @@ export default function MissionControl() {
             <div className="fade-up d-2 w-full">{composer}</div>
 
             {/* Pill Suggestions */}
-            <div className="flex flex-wrap justify-center gap-3 mt-4 w-full max-w-2xl">
+            <div className="flex flex-wrap justify-center items-center gap-[22px] mt-8 w-full max-w-[881px]">
               <button onClick={() => setMissionText('Diagnose a telemetry anomaly')} className="pill-button fade-up d-3">
-                <ActivitySquare size={12} />
+                <ActivitySquare size={16} />
                 Diagnose a telemetry anomaly
               </button>
               <button onClick={() => setMissionText('Plan a fleet mission')} className="pill-button fade-up d-4">
-                <Zap size={12} />
+                <Zap size={16} className="rotate-180" />
                 Plan a fleet mission
               </button>
               <button onClick={() => setMissionText('How PIMS retrieval works')} className="pill-button fade-up d-5">
-                <Clock size={12} />
+                <Clock size={16} />
                 How PIMS retrieval works
               </button>
             </div>
