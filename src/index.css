@@ -250,7 +250,14 @@ body {
 /* second clause sits back so the headline has a read order */
 .auth-title-soft { color: rgba(255,255,255,.4); }
 
-.auth-sub { font-size: 15px; color: rgba(255,255,255,.55); margin-bottom: 32px; }
+.auth-sub {
+  font-family: 'Newsreader', 'Georgia', serif;
+  font-size: clamp(16px, 1.5vw, 19px);
+  font-weight: 400;
+  line-height: 1.4;
+  color: rgba(255,255,255,.58);
+  margin-bottom: 32px;
+}
 
 .auth-card {
   width: 100%;
