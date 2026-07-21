@@ -44,7 +44,10 @@ export default function Signup() {
   return (
     <div className="auth-page">
       <header className="auth-nav">
-        <img src="/deryk-logo.png" alt="DERYK" className="h-[22px] w-auto object-contain" />
+        <span className="auth-brand">
+          <img src="/deryk-mark.png" alt="" aria-hidden="true" className="auth-brand-mark" />
+          <img src="/deryk-logo.png" alt="DERYK" className="auth-brand-word" />
+        </span>
         <p className="text-sm text-white/50">
           Already have an account?{' '}
           <Link to="/login" className="text-white/80 underline-offset-4 hover:underline">

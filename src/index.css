@@ -216,6 +216,11 @@ body {
   flex-shrink: 0;
 }
 
+/* company mark + wordmark, locked up together */
+.auth-brand { display: inline-flex; align-items: center; gap: 11px; }
+.auth-brand-mark { height: 26px; width: auto; object-fit: contain; }
+.auth-brand-word { height: 18px; width: auto; object-fit: contain; }
+
 .auth-main {
   flex: 1;
   display: grid;
