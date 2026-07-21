@@ -227,20 +227,16 @@ body {
 
 /* DERYK wordmark swipe */
 .lg-wm { position: relative; display: inline-block; cursor: default; }
-.lg-wm-txt {
-  display: inline-block;
-  font-family: Helvetica, 'Helvetica Neue', Arial, sans-serif;
-  font-weight: 700;
-  font-size: clamp(30px, 3.6vw, 46px);
-  letter-spacing: .24em;
-  margin-right: -.24em;
-  color: #fff;
-  background: linear-gradient(105deg, #ffffff 0%, #c9f0ff 40%, #5ecbff 100%);
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: #fff;
-  transition: transform .9s cubic-bezier(.22,1,.36,1) .3s, -webkit-text-fill-color .5s ease .34s;
+/* Wordmark is SVG artwork, not text — see components/DerykWordmark.jsx */
+.lg-wm-svg {
+  display: block;
+  width: clamp(170px, 20.4vw, 260px);
+  height: auto;
+  transition: transform .9s cubic-bezier(.22,1,.36,1) .3s;
 }
-.lg-wm:hover .lg-wm-txt { transform: scale(1.08); -webkit-text-fill-color: transparent; }
+.lg-wm-fill { transition: opacity .5s ease .34s; }
+.lg-wm:hover .lg-wm-svg { transform: scale(1.08); }
+.lg-wm:hover .lg-wm-fill { opacity: 0; }
 .lg-wm-bar {
   position: absolute; top: 2px; bottom: 2px; left: -4px;
   width: 2px;

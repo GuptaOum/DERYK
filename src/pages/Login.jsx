@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { GoogleButton } from '../components/GoogleButton';
+import DerykWordmark from '../components/DerykWordmark';
 
 export default function Login() {
   const { signIn, signInWithGoogle } = useAuth();
@@ -54,10 +55,7 @@ export default function Login() {
 
         {/* centered DERYK wordmark with swipe */}
         <div className="absolute inset-0 flex items-center justify-center z-[2]">
-          <span className="lg-wm">
-            <span className="lg-wm-txt">DERYK</span>
-            <span className="lg-wm-bar" />
-          </span>
+          <DerykWordmark />
         </div>
 
         {/* bottom scrim + tagline */}
@@ -81,7 +79,7 @@ export default function Login() {
         <div className="login-halo" />
         <div className="relative w-full max-w-[380px]">
           <div className="flex justify-center mb-7 fade-up" style={{ animationDelay: '.05s' }}>
-            <img src="/logo.png" alt="DERYK Logo" className="h-10 w-auto object-contain" />
+            <img src="/deryk-logo.png" alt="DERYK" className="h-10 w-auto object-contain" />
           </div>
 
           <h1 className="neuton-font mb-1.5 text-center text-3xl font-normal fade-up d-1">Welcome back</h1>
