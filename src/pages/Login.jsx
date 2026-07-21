@@ -58,7 +58,7 @@ export default function Login() {
       <main className="auth-main">
         <section className="auth-col fade-up">
           <h1 className="auth-title">
-            Rehearse every mission <span className="auth-title-soft">before it flies</span>
+            Your virtual drone sim <span className="auth-title-soft">powered by LLM</span>
           </h1>
           <p className="auth-sub">Sign in to DERYK Mission Control</p>
 
