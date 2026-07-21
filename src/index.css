@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Neuton:wght@400&family=Newsreader:wght@400&family=Playfair+Display:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Neuton:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=Playfair+Display:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
@@ -240,11 +240,11 @@ body {
 }
 
 .auth-title {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: clamp(34px, 4.3vw, 54px);
-  line-height: 1.06;
-  font-weight: 500;
-  letter-spacing: -.025em;
+  font-family: 'Newsreader', 'Georgia', serif;
+  font-size: clamp(38px, 4.7vw, 60px);
+  line-height: 1.07;
+  font-weight: 400;
+  letter-spacing: -.012em;
   margin-bottom: 14px;
 }
 /* second clause sits back so the headline has a read order */

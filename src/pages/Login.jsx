@@ -57,9 +57,7 @@ export default function Login() {
 
       <main className="auth-main">
         <section className="auth-col fade-up">
-          <h1 className="auth-title">
-            Your virtual drone sim <span className="auth-title-soft">powered by LLM</span>
-          </h1>
+          <h1 className="auth-title">LLM powered drone sim</h1>
           <p className="auth-sub">Sign in to DERYK Mission Control</p>
 
           <div className="auth-card">
