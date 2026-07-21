@@ -108,11 +108,13 @@ The frontend stores the JWT in `localStorage` and attaches it as a Bearer token 
 │   └── requirements.txt
 ├── public/
 │   ├── favicon.jpeg        # App favicon
-│   ├── logo.png            # Main header logo (DERYK wordmark)
+│   ├── deryk-logo.png      # White DERYK mark, shown above the login/signup form
+│   ├── new-logo.png        # Mission Control header wordmark
 │   └── sidebar-logo.png    # Sidebar logo icon
 ├── src/
 │   ├── components/
 │   │   ├── AuthLayout.jsx      # Shared card layout for login/signup
+│   │   ├── DerykWordmark.jsx   # Login/signup wordmark (SVG outlines, not a webfont)
 │   │   ├── GoogleButton.jsx    # Styled "Continue with Google" button
 │   │   └── ProtectedRoute.jsx  # Redirects to /login when signed out
 │   ├── context/
