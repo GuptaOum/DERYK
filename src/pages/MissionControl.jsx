@@ -347,7 +347,7 @@ export default function MissionControl() {
             <img
               src="/new-logo.png"
               alt="DERYK Logo"
-              className="h-[18px] w-auto object-contain brightness-0 invert opacity-90 ml-2"
+              className="h-[14px] w-auto object-contain brightness-0 invert opacity-90 ml-2"
             />
           </div>
           <div className="flex items-center gap-4 sm:gap-6 mr-2 sm:mr-4">

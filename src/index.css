@@ -113,6 +113,15 @@ body {
   height: 100vh;
   overflow: hidden;
 }
+/* faint wash: transparent at the bottom rising to a slight white at the top */
+.main-content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, transparent 55%, rgba(255, 255, 255, 0.05) 100%);
+}
 
 /* ---- Input glow (subtle) ---- */
 .input-glow {
