@@ -83,6 +83,7 @@ export default function MissionControl() {
     setMessages([]);
     setStreamingReply(null);
     setMissionText('');
+    setMobileOpen(false);
   };
 
   const streamReplyInto = async (chatId, content) => {
@@ -218,7 +219,7 @@ export default function MissionControl() {
 
   return (
     <div
-      className="flex h-screen w-full overflow-hidden font-sans"
+      className="flex h-screen h-[100dvh] w-full overflow-hidden font-sans"
       style={{ backgroundColor: 'var(--bg-dark)', color: 'var(--text-primary)' }}
     >
 
@@ -303,9 +304,10 @@ export default function MissionControl() {
                         handleDeleteChat(chat.id);
                       }}
                       title="Delete chat"
-                      className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-[#94A3B8] hover:text-red-400 border-none bg-transparent outline-none cursor-pointer p-0"
+                      aria-label="Delete chat"
+                      className="chat-delete-btn flex-shrink-0 flex items-center justify-center text-[#94A3B8] hover:text-red-400 border-none bg-transparent outline-none cursor-pointer -m-2 p-2"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={16} />
                     </button>
                   </div>
                 ))}

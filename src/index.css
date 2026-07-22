@@ -45,12 +45,25 @@ body {
 
 .sidebar-container {
   height: 100vh;
+  height: 100dvh; /* track the visible viewport on mobile (address bar / keyboard) */
   background-color: var(--sidebar-bg);
   border-right: 1px solid var(--border-color);
   transition: width 0.3s ease, transform 0.3s ease;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* Delete-chat control: revealed on hover with a fine pointer, but always
+   visible on touch devices and on narrow (mobile) widths, so chats are
+   actually deletable there — hover doesn't exist on a touchscreen. */
+.chat-delete-btn { opacity: 0; transition: opacity 0.2s ease; }
+.group:hover .chat-delete-btn { opacity: 1; }
+@media (hover: none), (pointer: coarse) {
+  .chat-delete-btn { opacity: 1; }
+}
+@media (max-width: 767px) {
+  .chat-delete-btn { opacity: 1; }
 }
 
 .sidebar-expanded { width: 290px; }
@@ -111,6 +124,7 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 /* faint wash: transparent at the bottom rising to a slight white at the top */
@@ -377,6 +391,8 @@ body {
   .auth-console { border-left: 0; }
   /* flex (not inline-flex) so it takes its own row and the eyebrow drops below */
   .auth-console-brand { display: flex; width: fit-content; }
+  /* redundant with the logo now sitting right above it */
+  .auth-eyebrow { display: none; }
 }
 
 /* ---- DERYK wordmark (components/DerykWordmark.jsx) ----
