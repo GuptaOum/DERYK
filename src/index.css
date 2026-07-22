@@ -363,8 +363,11 @@ body {
 .auth-alt a { color: #00A6FF; }
 .auth-alt a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* brand lockup shown inside the console only when the stage is hidden */
-.auth-console-brand { display: none; margin-bottom: 26px; }
+/* brand lockup shown inside the console only when the stage is hidden.
+   Smaller than the stage lockup so it sits calmly above the sign-in copy. */
+.auth-console-brand { display: none; gap: 11px; margin-bottom: 30px; }
+.auth-console-brand .auth-brand-mark { height: 32px; }
+.auth-console-brand .auth-brand-word { height: 23px; }
 
 /* Below this width the split gets cramped, so drop the mission stage entirely
    and show just the plain login (Google + email), centred with the logo. */
@@ -372,7 +375,8 @@ body {
   .auth-shell { grid-template-columns: 1fr; }
   .auth-stage { display: none; }
   .auth-console { border-left: 0; }
-  .auth-console-brand { display: inline-flex; }
+  /* flex (not inline-flex) so it takes its own row and the eyebrow drops below */
+  .auth-console-brand { display: flex; width: fit-content; }
 }
 
 /* ---- DERYK wordmark (components/DerykWordmark.jsx) ----
