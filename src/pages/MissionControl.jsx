@@ -194,7 +194,7 @@ export default function MissionControl() {
   const composer = (
     <div className="input-wrap relative w-full max-w-[881px] mx-auto">
       <div className="input-glow" />
-      <div className="input-card relative w-full h-[83px] flex items-center justify-between px-4 sm:px-6">
+      <div className="input-card relative w-full h-[54px] sm:h-[83px] flex items-center justify-between px-3 sm:px-6">
         <input
           type="text"
           placeholder="Heyy DERYK..."
@@ -204,7 +204,7 @@ export default function MissionControl() {
           className="flex-1 min-w-0 bg-transparent border-none outline-none text-base sm:text-lg font-semibold text-white placeholder:text-white/50"
         />
 
-        <div className="flex items-center gap-3 flex-shrink-0 ml-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 ml-2 sm:ml-3">
           <button
             onClick={handleSend}
             disabled={sending || !missionText.trim()}
