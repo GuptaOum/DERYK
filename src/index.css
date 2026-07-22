@@ -186,148 +186,205 @@ body {
 @keyframes micRing { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(2.4); opacity: 0; } }
 @keyframes dotPulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(52,211,153,.6); } 50% { opacity: .6; box-shadow: 0 0 0 5px rgba(52,211,153,0); } }
 
-/* ---- Auth pages (login / signup) ----
-   Deliberately flat: no glows, halos or orbiting decoration. Hierarchy comes
-   from type scale and whitespace, so the page reads calm rather than busy. */
-.auth-page {
-  position: relative;
+/* ---- Auth pages (login / signup) — "mission console" ----
+   A deliberately different composition from a generic centred-card login:
+   a full-bleed HUD stage on one side (image slot + telemetry overlay + the
+   tagline as hero) and an operator sign-in console on the other. */
+.auth-shell {
   height: 100vh;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
   background: var(--bg-dark);
   color: var(--text-primary);
-}
-/* Static, very low-opacity wash — depth without the glow-halo look. */
-.auth-page::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(900px 520px at 20% 14%, rgba(100, 149, 237, .06), transparent 68%),
-    radial-gradient(760px 520px at 88% 88%, rgba(52, 211, 153, .035), transparent 68%);
-}
-.auth-nav, .auth-main { position: relative; }
-
-.auth-nav {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 22px clamp(20px, 4vw, 48px);
-  flex-shrink: 0;
+  overflow: hidden;
 }
 
 /* company mark + wordmark, locked up together */
 .auth-brand { display: inline-flex; align-items: center; gap: 14px; }
-.auth-brand-mark { height: 38px; width: auto; object-fit: contain; }
-.auth-brand-word { height: 27px; width: auto; object-fit: contain; }
+.auth-brand-mark { height: 40px; width: auto; object-fit: contain; }
+.auth-brand-word { height: 28px; width: auto; object-fit: contain; }
 
-.auth-main {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(32px, 5vw, 72px);
-  align-items: center;
-  width: 100%;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: clamp(8px, 2vw, 24px) clamp(20px, 4vw, 48px) clamp(48px, 6vw, 80px);
+/* ---- Left: mission stage (image placeholder + HUD overlay) ---- */
+.auth-stage {
+  position: relative;
+  overflow: hidden;
+  /* image slot: faint grid so an empty stage still reads as intentional.
+     Drop a real photo in via background-image on .auth-stage to replace it. */
+  background-color: #090D13;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+/* cool depth wash over the stage */
+.auth-stage::after {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 12% 8%, rgba(0,166,255,.10), transparent 55%),
+    linear-gradient(180deg, rgba(7,11,17,.30) 0%, rgba(7,11,17,.72) 100%);
 }
 
-.auth-col {
-  display: flex; flex-direction: column; align-items: center;
-  width: 100%; max-width: 400px; margin: 0 auto;
-  text-align: center;
+.auth-stage-cap {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: rgba(255,255,255,.22);
+  font-size: 12px; letter-spacing: .04em;
+  pointer-events: none;
 }
 
+/* thin inset frame + corner brackets = HUD viewport */
+.auth-hud {
+  position: absolute; inset: clamp(20px, 3vw, 40px);
+  z-index: 2; pointer-events: none;
+}
+.hud-corner { position: absolute; width: 22px; height: 22px; border: 1.5px solid rgba(0,166,255,.55); }
+.hud-corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.hud-corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.hud-corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.hud-corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+
+/* slow scan line — single subtle sweep, reads as a live sim feed */
+.hud-scan {
+  position: absolute; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,166,255,.45), transparent);
+  animation: hudScan 7s ease-in-out infinite;
+}
+@keyframes hudScan { 0%,100% { top: 6%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 94%; } }
+
+.hud-brand { position: absolute; top: 6px; left: 8px; }
+
+.hud-readout {
+  position: absolute; top: 8px; right: 10px;
+  display: flex; align-items: center; gap: 8px;
+  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  font-size: 11px; letter-spacing: .06em;
+  color: rgba(255,255,255,.5);
+}
+.hud-live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #34D399;
+  box-shadow: 0 0 8px 1px rgba(52,211,153,.6);
+  animation: dotPulse 2.2s ease-in-out infinite;
+}
+
+.hud-foot {
+  position: absolute; left: 8px; bottom: 6px; right: 8px;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+}
+.hud-tagline { max-width: 560px; }
+.hud-kicker {
+  display: inline-block; margin-bottom: 14px;
+  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+  color: rgba(0,166,255,.85);
+}
+.hud-tagline h2 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-weight: 500; letter-spacing: -.02em; line-height: 1.05;
+  font-size: clamp(30px, 3.4vw, 50px);
+}
+.hud-tagline h2 .soft { color: rgba(255,255,255,.42); }
+.hud-coords {
+  flex-shrink: 0; text-align: right;
+  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  font-size: 11px; line-height: 1.7; letter-spacing: .04em;
+  color: rgba(255,255,255,.34);
+}
+
+/* ---- Right: operator console ---- */
+.auth-console {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  padding: clamp(28px, 4vw, 56px);
+  overflow-y: auto;
+  border-left: 1px solid rgba(255,255,255,.07);
+  background: #0A0E14;
+}
+.auth-console-inner { width: 100%; max-width: 360px; }
+
+.auth-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-bottom: 18px;
+  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+}
+.auth-eyebrow .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #34D399;
+  box-shadow: 0 0 7px 1px rgba(52,211,153,.6);
+}
 .auth-title {
-  font-family: 'Newsreader', 'Georgia', serif;
-  font-size: clamp(38px, 4.7vw, 60px);
-  line-height: 1.07;
-  font-weight: 400;
-  letter-spacing: -.012em;
-  margin-bottom: 14px;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(26px, 2.6vw, 32px);
+  line-height: 1.12; font-weight: 500; letter-spacing: -.02em;
+  margin-bottom: 8px;
 }
-/* second clause sits back so the headline has a read order */
-.auth-title-soft { color: rgba(255,255,255,.4); }
-
-.auth-sub {
-  font-family: 'Newsreader', 'Georgia', serif;
-  font-size: clamp(16px, 1.5vw, 19px);
-  font-weight: 400;
-  line-height: 1.4;
-  color: rgba(255,255,255,.58);
-  margin-bottom: 32px;
-}
-
-.auth-card {
-  width: 100%;
-  display: flex; flex-direction: column;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 18px;
-  padding: 22px;
-  background: rgba(255,255,255,.02);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.055);
-}
+.auth-sub { font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.5); margin-bottom: 26px; }
 
 .auth-or { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
-.auth-or-line { flex: 1; height: 1px; background: rgba(255,255,255,.12); }
+.auth-or-line { flex: 1; height: 1px; background: rgba(255,255,255,.1); }
 .auth-or-text {
-  font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-  color: rgba(255,255,255,.38);
+  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+  color: rgba(255,255,255,.34);
 }
 
 .lg-field {
   width: 100%;
   border: 1px solid rgba(255,255,255,.12);
-  border-radius: 10px;
-  background: rgba(255,255,255,.04);
+  border-radius: 8px;
+  background: rgba(255,255,255,.035);
   padding: 12px 14px;
   font-size: 14px;
   color: #fff;
   outline: none;
-  transition: border-color .2s ease, background .2s ease;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
-.lg-field::placeholder { color: rgba(255,255,255,.35); }
-.lg-field:focus { border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.06); }
+.lg-field::placeholder { color: rgba(255,255,255,.34); }
+.lg-field:focus {
+  border-color: rgba(0,166,255,.55);
+  background: rgba(255,255,255,.05);
+  box-shadow: 0 0 0 3px rgba(0,166,255,.12);
+}
 
 .auth-primary {
   margin-top: 6px;
   width: 100%;
   border: none; outline: none; cursor: pointer;
-  border-radius: 10px;
-  background: #fff;
-  color: #14161A;
+  border-radius: 8px;
+  background: #00A6FF;
+  color: #04121C;
   padding: 12px 14px;
-  font-size: 14px; font-weight: 600;
-  transition: opacity .2s ease;
+  font-size: 14px; font-weight: 600; letter-spacing: .01em;
+  transition: filter .2s ease, transform .12s ease;
 }
-.auth-primary:hover { opacity: .88; }
-.auth-primary:disabled { opacity: .55; cursor: default; }
+.auth-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.auth-primary:active { transform: translateY(0); }
+.auth-primary:disabled { opacity: .5; cursor: default; transform: none; }
 
 .auth-error { font-size: 13px; color: #F87171; text-align: left; }
-.auth-foot { margin-top: 22px; font-size: 12px; color: rgba(255,255,255,.32); }
-
-.auth-visual { display: flex; justify-content: center; }
-.auth-photo {
-  width: 100%; max-width: 430px;
-  aspect-ratio: 4 / 5;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 10px;
-  border: 1px solid rgba(255,255,255,.10);
-  border-radius: 14px;
-  color: rgba(255,255,255,.3);
-  font-size: 13px;
-  /* faint grid so the empty slot reads as intentional, not unfinished */
-  background-color: rgba(255,255,255,.02);
-  background-image:
-    linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
-  background-size: 34px 34px;
+.auth-foot {
+  margin-top: 22px; padding-top: 18px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  font-size: 12px; color: rgba(255,255,255,.34); line-height: 1.5;
 }
+.auth-alt { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,.5); }
+.auth-alt a { color: #00A6FF; }
+.auth-alt a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+/* stack on narrow screens: console first, stage becomes a short hero band */
 @media (max-width: 900px) {
-  .auth-main { grid-template-columns: 1fr; }
-  .auth-visual { display: none; }
+  .auth-shell { grid-template-columns: 1fr; grid-template-rows: minmax(200px, 34vh) 1fr; }
+  .auth-console { border-left: 0; border-top: 1px solid rgba(255,255,255,.07); }
+  .hud-tagline h2 { font-size: clamp(24px, 6vw, 34px); }
+  .hud-coords, .hud-readout { display: none; }
+}
+@media (max-width: 560px) {
+  .auth-shell { grid-template-rows: 132px 1fr; }
+  .hud-foot { bottom: 2px; }
+  .hud-kicker { margin-bottom: 6px; }
 }
 
 /* ---- DERYK wordmark (components/DerykWordmark.jsx) ----

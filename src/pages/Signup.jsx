@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Image as ImageIcon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GoogleButton } from '../components/GoogleButton';
+import { MissionStage } from '../components/MissionStage';
 
 export default function Signup() {
   const { signUp, signInWithGoogle } = useAuth();
@@ -42,79 +43,66 @@ export default function Signup() {
   };
 
   return (
-    <div className="auth-page">
-      <header className="auth-nav">
-        <span className="auth-brand">
-          <img src="/deryk-mark.png" alt="" aria-hidden="true" className="auth-brand-mark" />
-          <img src="/deryk-logo.png" alt="DERYK" className="auth-brand-word" />
-        </span>
-        <p className="text-sm text-white/50">
-          Already have an account?{' '}
-          <Link to="/login" className="text-white/80 underline-offset-4 hover:underline">
-            Sign in
-          </Link>
-        </p>
-      </header>
+    <div className="auth-shell">
+      <MissionStage>
+        <ImageIcon size={22} strokeWidth={1.5} />
+        <span>Mission visual — image placeholder</span>
+      </MissionStage>
 
-      <main className="auth-main">
-        <section className="auth-col fade-up">
-          <h1 className="auth-title">
-            Put your fleet <span className="auth-title-soft">in the air</span>
-          </h1>
-          <p className="auth-sub">Create your DERYK Mission Control account</p>
+      <main className="auth-console">
+        <div className="auth-console-inner fade-up">
+          <span className="auth-eyebrow">
+            <span className="dot" /> New operator
+          </span>
+          <h1 className="auth-title">Create your account</h1>
+          <p className="auth-sub">Set up access to DERYK Mission Control.</p>
 
-          <div className="auth-card">
-            <GoogleButton onClick={handleGoogle} disabled={googleLoading}>
-              {googleLoading ? 'Creating account…' : 'Continue with Google'}
-            </GoogleButton>
+          <GoogleButton onClick={handleGoogle} disabled={googleLoading}>
+            {googleLoading ? 'Creating account…' : 'Continue with Google'}
+          </GoogleButton>
 
-            <div className="auth-or">
-              <span className="auth-or-line" />
-              <span className="auth-or-text">or</span>
-              <span className="auth-or-line" />
-            </div>
-
-            <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
-              <input
-                type="text"
-                required
-                placeholder="Full name"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                className="lg-field"
-              />
-              <input
-                type="email"
-                required
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="lg-field"
-              />
-              <input
-                type="password"
-                required
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="lg-field"
-              />
-              {error && <p className="auth-error">{error}</p>}
-              <button type="submit" disabled={submitting} className="auth-primary">
-                {submitting ? 'Creating account…' : 'Continue with email'}
-              </button>
-            </form>
+          <div className="auth-or">
+            <span className="auth-or-line" />
+            <span className="auth-or-text">or</span>
+            <span className="auth-or-line" />
           </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
+            <input
+              type="text"
+              required
+              placeholder="Full name"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              className="lg-field"
+            />
+            <input
+              type="email"
+              required
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="lg-field"
+            />
+            <input
+              type="password"
+              required
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="lg-field"
+            />
+            {error && <p className="auth-error">{error}</p>}
+            <button type="submit" disabled={submitting} className="auth-primary">
+              {submitting ? 'Creating account…' : 'Continue with email'}
+            </button>
+          </form>
 
           <p className="auth-foot">Authorised operators only. Sessions are logged.</p>
-        </section>
-
-        <section className="auth-visual" aria-hidden="true">
-          <div className="auth-photo">
-            <ImageIcon size={22} strokeWidth={1.5} />
-            <span>Image placeholder</span>
-          </div>
-        </section>
+          <p className="auth-alt">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </p>
+        </div>
       </main>
     </div>
   );
