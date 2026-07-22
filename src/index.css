@@ -45,7 +45,8 @@ body {
 
 .sidebar-container {
   height: 100vh;
-  height: 100dvh; /* track the visible viewport on mobile (address bar / keyboard) */
+  height: 100dvh;
+  height: var(--app-height, 100dvh); /* track the visible viewport on mobile */
   background-color: var(--sidebar-bg);
   border-right: 1px solid var(--border-color);
   transition: width 0.3s ease, transform 0.3s ease;
@@ -125,6 +126,7 @@ body {
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
+  height: var(--app-height, 100dvh); /* visible-viewport height on mobile */
   overflow: hidden;
 }
 /* faint wash: transparent at the bottom rising to a slight white at the top */

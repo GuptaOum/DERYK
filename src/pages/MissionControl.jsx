@@ -61,6 +61,26 @@ export default function MissionControl() {
     localStorage.setItem('deryk-theme', theme);
   }, [theme]);
 
+  // Size the app to the *visible* viewport, not the layout viewport. When the
+  // mobile keyboard opens, the browser otherwise scrolls the page up and the
+  // header slides off the top; tracking visualViewport keeps the header pinned
+  // and the composer sitting just above the keyboard (the ChatGPT behaviour).
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return undefined;
+    const apply = () => {
+      document.documentElement.style.setProperty('--app-height', `${vv.height}px`);
+    };
+    apply();
+    vv.addEventListener('resize', apply);
+    vv.addEventListener('scroll', apply);
+    return () => {
+      vv.removeEventListener('resize', apply);
+      vv.removeEventListener('scroll', apply);
+      document.documentElement.style.removeProperty('--app-height');
+    };
+  }, []);
+
   useEffect(() => {
     if (!token) return;
     api.listChats(token).then(setChats).catch(() => {});
@@ -225,8 +245,8 @@ export default function MissionControl() {
 
   return (
     <div
-      className="flex h-screen h-[100dvh] w-full overflow-hidden font-sans"
-      style={{ backgroundColor: 'var(--bg-dark)', color: 'var(--text-primary)' }}
+      className="flex h-screen w-full overflow-hidden font-sans"
+      style={{ height: 'var(--app-height, 100dvh)', backgroundColor: 'var(--bg-dark)', color: 'var(--text-primary)' }}
     >
 
       {/* Mobile backdrop */}
