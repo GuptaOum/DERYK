@@ -19,10 +19,6 @@ export function MissionStage({ children }) {
           <img src="/deryk-logo.png" alt="DERYK" className="auth-brand-word" />
         </span>
 
-        <span className="hud-readout">
-          <span className="hud-live-dot" /> SIM · ONLINE
-        </span>
-
         <div className="hud-foot">
           <div className="hud-tagline">
             <span className="hud-kicker">DERYK Mission Control</span>
@@ -31,13 +27,6 @@ export function MissionStage({ children }) {
               <br />
               <span className="soft">Empowering Intelligence.</span>
             </h2>
-          </div>
-          <div className="hud-coords">
-            LAT 19.0760° N
-            <br />
-            LON 72.8777° E
-            <br />
-            ap-south-1
           </div>
         </div>
       </div>

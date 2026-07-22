@@ -201,9 +201,9 @@ body {
 }
 
 /* company mark + wordmark, locked up together */
-.auth-brand { display: inline-flex; align-items: center; gap: 14px; }
-.auth-brand-mark { height: 40px; width: auto; object-fit: contain; }
-.auth-brand-word { height: 28px; width: auto; object-fit: contain; }
+.auth-brand { display: inline-flex; align-items: center; gap: 16px; }
+.auth-brand-mark { height: 52px; width: auto; object-fit: contain; }
+.auth-brand-word { height: 38px; width: auto; object-fit: contain; }
 
 /* ---- Left: mission stage (image placeholder + HUD overlay) ---- */
 .auth-stage {
@@ -256,24 +256,10 @@ body {
 
 .hud-brand { position: absolute; top: 6px; left: 8px; }
 
-.hud-readout {
-  position: absolute; top: 8px; right: 10px;
-  display: flex; align-items: center; gap: 8px;
-  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
-  font-size: 11px; letter-spacing: .06em;
-  color: rgba(255,255,255,.5);
-}
-.hud-live-dot {
-  width: 7px; height: 7px; border-radius: 50%; background: #34D399;
-  box-shadow: 0 0 8px 1px rgba(52,211,153,.6);
-  animation: dotPulse 2.2s ease-in-out infinite;
-}
-
 .hud-foot {
   position: absolute; left: 8px; bottom: 6px; right: 8px;
-  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
 }
-.hud-tagline { max-width: 560px; }
+.hud-tagline { max-width: 620px; }
 .hud-kicker {
   display: inline-block; margin-bottom: 14px;
   font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
@@ -286,12 +272,6 @@ body {
   font-size: clamp(30px, 3.4vw, 50px);
 }
 .hud-tagline h2 .soft { color: rgba(255,255,255,.42); }
-.hud-coords {
-  flex-shrink: 0; text-align: right;
-  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
-  font-size: 11px; line-height: 1.7; letter-spacing: .04em;
-  color: rgba(255,255,255,.34);
-}
 
 /* ---- Right: operator console ---- */
 .auth-console {
@@ -379,7 +359,6 @@ body {
   .auth-shell { grid-template-columns: 1fr; grid-template-rows: minmax(200px, 34vh) 1fr; }
   .auth-console { border-left: 0; border-top: 1px solid rgba(255,255,255,.07); }
   .hud-tagline h2 { font-size: clamp(24px, 6vw, 34px); }
-  .hud-coords, .hud-readout { display: none; }
 }
 @media (max-width: 560px) {
   .auth-shell { grid-template-rows: 132px 1fr; }
