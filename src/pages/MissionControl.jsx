@@ -341,11 +341,14 @@ export default function MissionControl() {
         {/* Header */}
         <div className="fade-up flex justify-between items-center px-4 sm:px-6 h-[64px] w-full relative z-10 shrink-0">
           <div className="flex items-center gap-3">
-            <Menu
-              size={22}
-              className="text-gray-300 cursor-pointer hover:text-white transition-colors md:hidden"
+            <button
               onClick={() => setMobileOpen(true)}
-            />
+              aria-label="Open menu"
+              title="Menu — switch chats or log out"
+              className="md:hidden flex items-center justify-center w-9 h-9 -ml-1 rounded-lg border border-white/10 bg-white/[0.06] text-gray-200 hover:text-white active:bg-white/10 transition-colors cursor-pointer outline-none"
+            >
+              <Menu size={20} />
+            </button>
             <img
               src="/new-logo.png"
               alt="DERYK Logo"
