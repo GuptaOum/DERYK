@@ -18,7 +18,8 @@ import {
   Moon,
   Sun,
   ChevronDown,
-  LogOut
+  LogOut,
+  X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
@@ -321,6 +322,26 @@ export default function MissionControl() {
           )}
         </div>
 
+        {/* Mobile-only controls — on desktop these live in the header. Keeps the
+            theme toggle, alerts and agent picker reachable from the phone drawer. */}
+        {showFull && (
+          <div className="md:hidden flex flex-col border-t border-[var(--border-color)] py-2">
+            <button onClick={toggleTheme} className="menu-item text-left bg-transparent border-none outline-none cursor-pointer">
+              {theme === 'default' ? <Moon size={18} className="mr-3" /> : <Sun size={18} className="mr-3" />}
+              <span className="text-sm font-medium">{theme === 'default' ? 'Dark theme' : 'Light theme'}</span>
+            </button>
+            <div className="menu-item">
+              <Bell size={18} className="mr-3" />
+              <span className="text-sm font-medium">Alerts</span>
+            </div>
+            <div className="menu-item">
+              <ActivitySquare size={18} className="mr-3" />
+              <span className="text-sm font-medium">Mission Agents</span>
+              <ChevronDown size={14} className="ml-auto" />
+            </div>
+          </div>
+        )}
+
         {/* User Profile */}
         <div className={`p-4 border-t border-[var(--border-color)] flex items-center ${!showFull ? 'justify-center' : 'justify-between'}`}>
           <div className="flex items-center min-w-0">
@@ -347,12 +368,12 @@ export default function MissionControl() {
         <div className="fade-up flex justify-between items-center px-4 sm:px-6 h-[64px] w-full relative z-10 shrink-0">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              title="Menu — switch chats or log out"
+              onClick={() => setMobileOpen((o) => !o)}
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              title="Menu — switch chats, theme, or log out"
               className="md:hidden flex items-center justify-center w-9 h-9 -ml-1 rounded-lg border border-white/10 bg-white/[0.06] text-gray-200 hover:text-white active:bg-white/10 transition-colors cursor-pointer outline-none"
             >
-              <Menu size={20} />
+              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
             <img
               src="/new-logo.png"
@@ -360,8 +381,10 @@ export default function MissionControl() {
               className="h-[14px] w-auto object-contain brightness-0 invert opacity-90 ml-2"
             />
           </div>
-          <div className="flex items-center gap-4 sm:gap-6 mr-2 sm:mr-4">
-            <div className="hidden sm:flex items-center gap-2 cursor-pointer text-gray-400 hover:text-white transition-colors">
+          {/* Desktop: controls live in the header. On mobile they move into the
+              drawer (below) so they aren't crammed into the corner. */}
+          <div className="hidden md:flex items-center gap-4 sm:gap-6 mr-2 sm:mr-4">
+            <div className="flex items-center gap-2 cursor-pointer text-gray-400 hover:text-white transition-colors">
               <span className="text-sm">Mission Agents</span>
               <ChevronDown size={14} />
             </div>
