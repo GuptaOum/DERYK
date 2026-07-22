@@ -363,16 +363,16 @@ body {
 .auth-alt a { color: #00A6FF; }
 .auth-alt a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* stack on narrow screens: console first, stage becomes a short hero band */
+/* brand lockup shown inside the console only when the stage is hidden */
+.auth-console-brand { display: none; margin-bottom: 26px; }
+
+/* Below this width the split gets cramped, so drop the mission stage entirely
+   and show just the plain login (Google + email), centred with the logo. */
 @media (max-width: 900px) {
-  .auth-shell { grid-template-columns: 1fr; grid-template-rows: minmax(200px, 34vh) 1fr; }
-  .auth-console { border-left: 0; border-top: 1px solid rgba(255,255,255,.07); }
-  .hud-tagline h2 { font-size: clamp(24px, 6vw, 34px); }
-}
-@media (max-width: 560px) {
-  .auth-shell { grid-template-rows: 132px 1fr; }
-  .hud-foot { bottom: 2px; }
-  .hud-kicker { margin-bottom: 6px; }
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-stage { display: none; }
+  .auth-console { border-left: 0; }
+  .auth-console-brand { display: inline-flex; }
 }
 
 /* ---- DERYK wordmark (components/DerykWordmark.jsx) ----

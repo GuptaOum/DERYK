@@ -50,6 +50,10 @@ export default function Login() {
 
       <main className="auth-console">
         <div className="auth-console-inner fade-up">
+          <span className="auth-console-brand auth-brand">
+            <img src="/deryk-mark.png" alt="" aria-hidden="true" className="auth-brand-mark" />
+            <img src="/deryk-logo.png" alt="DERYK" className="auth-brand-word" />
+          </span>
           <span className="auth-eyebrow">
             <span className="dot" /> Operator access
           </span>
