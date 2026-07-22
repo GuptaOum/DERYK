@@ -46,6 +46,11 @@ export default function MissionControl() {
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
   const toggleTheme = () => setTheme(theme === 'default' ? 'black' : 'default');
 
+  // The mobile drawer must always show its full content (chat list + logout),
+  // regardless of the desktop collapse state — otherwise opening it on a phone
+  // can reveal only a bare collapsed strip with no way to switch chats or log out.
+  const showFull = sidebarOpen || mobileOpen;
+
   const displayName = user?.display_name || user?.email || 'User';
   const initial = displayName.charAt(0).toUpperCase();
 
@@ -230,12 +235,12 @@ export default function MissionControl() {
 
       {/* Sidebar */}
       <div
-        className={`sidebar-container fade-in ${sidebarOpen ? 'sidebar-expanded' : 'sidebar-collapsed'} ${mobileOpen ? 'sidebar-mobile-open' : ''} flex-shrink-0 flex flex-col justify-between`}
+        className={`sidebar-container fade-in ${showFull ? 'sidebar-expanded' : 'sidebar-collapsed'} ${mobileOpen ? 'sidebar-mobile-open' : ''} flex-shrink-0 flex flex-col justify-between`}
       >
         <div className="flex flex-col h-full overflow-hidden">
           {/* Top section: Logo and toggles */}
           <div className="flex items-center justify-between px-2 pt-2 pb-4">
-            {sidebarOpen ? (
+            {showFull ? (
               <div className="flex flex-row justify-between items-center w-[230px] h-[52px] ml-[20px] mt-[28px] gap-[87px]">
                 <DerykLogo />
                 <div className="flex flex-row justify-between items-center w-[51px] h-[15px] gap-[17px] flex-none">
@@ -258,7 +263,7 @@ export default function MissionControl() {
           </div>
 
           {/* Main Menu */}
-          {sidebarOpen && (
+          {showFull && (
             <div className="flex flex-col gap-1 mt-2">
               <div className="menu-item fade-up" style={{ animationDelay: '.05s' }}>
                 <ClipboardList size={18} className="mr-3" />
@@ -276,7 +281,7 @@ export default function MissionControl() {
           )}
 
           {/* Chat History Section */}
-          {sidebarOpen && (
+          {showFull && (
             <div className="flex flex-col flex-1 mt-8 overflow-hidden">
               <div
                 onClick={newChat}
@@ -317,15 +322,15 @@ export default function MissionControl() {
         </div>
 
         {/* User Profile */}
-        <div className={`p-4 border-t border-[var(--border-color)] flex items-center ${!sidebarOpen ? 'justify-center' : 'justify-between'}`}>
+        <div className={`p-4 border-t border-[var(--border-color)] flex items-center ${!showFull ? 'justify-center' : 'justify-between'}`}>
           <div className="flex items-center min-w-0">
             <div className="relative w-8 h-8 rounded-full border border-gray-500 flex items-center justify-center text-sm bg-[#1A2330] flex-shrink-0">
               {initial}
               <span className="avatar-dot" />
             </div>
-            {sidebarOpen && <span className="ml-3 text-sm font-medium truncate">{displayName}</span>}
+            {showFull && <span className="ml-3 text-sm font-medium truncate">{displayName}</span>}
           </div>
-          {sidebarOpen && (
+          {showFull && (
             <LogOut
               size={16}
               className="text-[#938F8F] hover:text-white cursor-pointer flex-shrink-0 transition-colors"
