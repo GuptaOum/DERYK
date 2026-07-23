@@ -1,11 +1,23 @@
-// The left-hand "mission stage" on the auth pages: the image placeholder plus a
-// HUD/telemetry overlay and the company tagline as the hero. Shared by Login and
-// Signup so the two stay identical. The stage background is the image slot — drop
-// a real photo in by setting background-image on .auth-stage in index.css.
-export function MissionStage({ children }) {
+// The left-hand "mission stage" on the auth pages: a looping background video
+// (the placeholder visual) plus a HUD/telemetry overlay and the company
+// tagline as the hero. Shared by Login and Signup so the two stay identical.
+// /public/mission-stage.mp4 is a placeholder clip — swap it for the real one
+// by replacing that file (2x speed, top-cropped, 1280px wide, muted, no
+// audio track needed since it never plays with sound). Named "mission-" and
+// not "auth-" deliberately: Vite's dev proxy forwards any /auth* path to the
+// FastAPI backend for the real /auth/* routes, so a same-prefixed static
+// asset here would 404 against the API instead of being served.
+export function MissionStage() {
   return (
     <aside className="auth-stage" aria-hidden="true">
-      <div className="auth-stage-cap">{children}</div>
+      <video
+        className="auth-stage-video"
+        src="/mission-stage.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+      />
 
       <div className="auth-hud">
         <span className="hud-corner tl" />

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Image as ImageIcon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GoogleButton } from '../components/GoogleButton';
 import { MissionStage } from '../components/MissionStage';
@@ -44,10 +43,7 @@ export default function Signup() {
 
   return (
     <div className="auth-shell">
-      <MissionStage>
-        <ImageIcon size={22} strokeWidth={1.5} />
-        <span>Mission visual — image placeholder</span>
-      </MissionStage>
+      <MissionStage />
 
       <main className="auth-console">
         <div className="auth-console-inner fade-up">
