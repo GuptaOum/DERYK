@@ -19,7 +19,8 @@ import {
   Sun,
   ChevronDown,
   LogOut,
-  X
+  X,
+  Settings
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
@@ -33,6 +34,7 @@ export default function MissionControl() {
   const { user, token, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [chats, setChats] = useState([]);
   const [missionText, setMissionText] = useState('');
   const [sending, setSending] = useState(false);
@@ -342,23 +344,39 @@ export default function MissionControl() {
           )}
         </div>
 
-        {/* Mobile-only controls — on desktop these live in the header. Keeps the
-            theme toggle, alerts and agent picker reachable from the phone drawer. */}
+        {/* Mobile-only controls — on desktop these live in the header. Collapsed
+            behind a single "Options" toggle in the phone drawer so the theme
+            toggle, alerts and agent picker don't each take their own row. */}
         {showFull && (
           <div className="md:hidden flex flex-col border-t border-[var(--border-color)] py-2">
-            <button onClick={toggleTheme} className="menu-item text-left bg-transparent border-none outline-none cursor-pointer">
-              {theme === 'default' ? <Moon size={18} className="mr-3" /> : <Sun size={18} className="mr-3" />}
-              <span className="text-sm font-medium">{theme === 'default' ? 'Dark theme' : 'Light theme'}</span>
+            <button
+              onClick={() => setOptionsOpen((o) => !o)}
+              className="menu-item text-left bg-transparent border-none outline-none cursor-pointer"
+            >
+              <Settings size={18} className="mr-3" />
+              <span className="text-sm font-medium">Options</span>
+              <ChevronDown
+                size={14}
+                className={`ml-auto transition-transform ${optionsOpen ? 'rotate-180' : ''}`}
+              />
             </button>
-            <div className="menu-item">
-              <Bell size={18} className="mr-3" />
-              <span className="text-sm font-medium">Alerts</span>
-            </div>
-            <div className="menu-item">
-              <ActivitySquare size={18} className="mr-3" />
-              <span className="text-sm font-medium">Mission Agents</span>
-              <ChevronDown size={14} className="ml-auto" />
-            </div>
+            {optionsOpen && (
+              <div className="flex flex-col">
+                <button onClick={toggleTheme} className="menu-item text-left bg-transparent border-none outline-none cursor-pointer">
+                  {theme === 'default' ? <Moon size={18} className="mr-3" /> : <Sun size={18} className="mr-3" />}
+                  <span className="text-sm font-medium">{theme === 'default' ? 'Dark theme' : 'Light theme'}</span>
+                </button>
+                <div className="menu-item">
+                  <Bell size={18} className="mr-3" />
+                  <span className="text-sm font-medium">Alerts</span>
+                </div>
+                <div className="menu-item">
+                  <ActivitySquare size={18} className="mr-3" />
+                  <span className="text-sm font-medium">Mission Agents</span>
+                  <ChevronDown size={14} className="ml-auto" />
+                </div>
+              </div>
+            )}
           </div>
         )}
 
