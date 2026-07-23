@@ -301,7 +301,13 @@ body {
   display: inline-block;
   pointer-events: auto;
   cursor: default;
-  transition: color 0.2s ease, text-shadow 0.2s ease;
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+/* Coupled hover: hovering a line dims its sibling a touch, then the specific
+   hover rule below wins the tie on the hovered line itself (same specificity,
+   later in source order) so it brightens instead of dimming with the rest. */
+.hud-tagline h2:hover .hud-tagline-line {
+  color: rgba(255,255,255,.3);
 }
 .hud-tagline h2 .hud-tagline-line:hover {
   color: #ffffff;
