@@ -1,12 +1,15 @@
 // The left-hand "mission stage" on the auth pages: a looping background video
-// (the placeholder visual) plus a HUD/telemetry overlay and the company
-// tagline as the hero. Shared by Login and Signup so the two stay identical.
+// framed inside the HUD's corner brackets, plus the telemetry overlay and the
+// company tagline as the hero. Shared by Login and Signup so the two stay
+// identical.
+//
 // /public/mission-stage.mp4 is a placeholder clip — swap it for the real one
-// by replacing that file (2x speed, top-cropped, 1280px wide, muted, no
-// audio track needed since it never plays with sound). Named "mission-" and
-// not "auth-" deliberately: Vite's dev proxy forwards any /auth* path to the
-// FastAPI backend for the real /auth/* routes, so a same-prefixed static
-// asset here would 404 against the API instead of being served.
+// by replacing that file. It's pre-processed (not done at runtime): 2x
+// speed, cropped 200px off the top / 100px off the bottom, scaled to 1600px
+// wide, muted with no audio track, and self-crossfaded (last 0.8s dissolves
+// into the first 0.8s) so `loop` doesn't jump-cut. A replacement clip should
+// go through the same treatment to loop cleanly — a raw drop-in will just
+// hard-cut at the loop point.
 export function MissionStage() {
   return (
     <aside className="auth-stage" aria-hidden="true">
