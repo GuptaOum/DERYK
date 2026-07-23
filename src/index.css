@@ -307,11 +307,11 @@ body {
    hover rule below wins the tie on the hovered line itself (same specificity,
    later in source order) so it brightens instead of dimming with the rest. */
 .hud-tagline h2:hover .hud-tagline-line {
-  color: rgba(255,255,255,.3);
+  color: rgba(255,255,255,.36);
 }
 .hud-tagline h2 .hud-tagline-line:hover {
-  color: #ffffff;
-  text-shadow: 0 0 22px rgba(255,255,255,.35);
+  color: rgba(255,255,255,.92);
+  text-shadow: 0 0 10px rgba(255,255,255,.16);
 }
 
 /* ---- Right: operator console ---- */
