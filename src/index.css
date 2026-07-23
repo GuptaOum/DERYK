@@ -297,6 +297,16 @@ body {
   font-size: clamp(30px, 3.4vw, 50px);
 }
 .hud-tagline h2 .soft { color: rgba(255,255,255,.42); }
+.hud-tagline-line {
+  display: inline-block;
+  pointer-events: auto;
+  cursor: default;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+.hud-tagline h2 .hud-tagline-line:hover {
+  color: #ffffff;
+  text-shadow: 0 0 22px rgba(255,255,255,.35);
+}
 
 /* ---- Right: operator console ---- */
 .auth-console {

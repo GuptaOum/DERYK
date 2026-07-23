@@ -23,9 +23,9 @@ export function MissionStage({ children }) {
           <div className="hud-tagline">
             <span className="hud-kicker">DERYK Mission Control</span>
             <h2>
-              Simulating Vision.
+              <span className="hud-tagline-line">Simulating Vision.</span>
               <br />
-              <span className="soft">Empowering Intelligence.</span>
+              <span className="hud-tagline-line soft">Empowering Intelligence.</span>
             </h2>
           </div>
         </div>
