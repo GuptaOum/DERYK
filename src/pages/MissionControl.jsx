@@ -264,7 +264,7 @@ export default function MissionControl() {
           {/* Top section: Logo and toggles */}
           <div className="flex items-center justify-between px-2 pt-2 pb-4">
             {showFull ? (
-              <div className="flex flex-row justify-between items-center w-[230px] h-[52px] ml-[20px] mt-[28px] gap-[87px]">
+              <div className="flex flex-row justify-between items-center w-[230px] h-[52px] ml-[20px] mt-2 md:mt-[28px] gap-[87px]">
                 <DerykLogo />
                 <div className="flex flex-row justify-between items-center w-[51px] h-[15px] gap-[17px] flex-none">
                   <Search size={15} className="cursor-pointer text-[#938F8F] hover:text-white flex-none transition-colors" />
@@ -276,7 +276,7 @@ export default function MissionControl() {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center w-full gap-6 pt-4 mt-[28px]">
+              <div className="flex flex-col items-center w-full gap-6 pt-4 mt-2 md:mt-[28px]">
                 <div className="flex items-center justify-center p-2 mb-4 w-[41px]">
                   <img src="/sidebar-logo.png" alt="Logo" className="w-full h-auto object-cover" />
                 </div>
