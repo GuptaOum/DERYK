@@ -3,8 +3,8 @@
 
 :root {
   --bg-dark: #070B11;
-  --sidebar-bg: #161719;
-  --border-color: #1F2937;
+  --sidebar-bg: #0A0F18; /* navy lifted a hair from the bg so the rail is part of the same environment */
+  --border-color: #141B27;
   --accent-blue: #0284C7;
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
@@ -12,6 +12,9 @@
   --input-bg: rgba(255, 255, 255, 0.08);
   --border-blue: #00A6FF;
   --avatar-ring: #10151C;
+  --composer-bg: #26272C; /* neutral ChatGPT-style grey composer */
+  --user-bubble: #1C2331; /* muted elevated slate — quiet, not a neon accent */
+  --user-bubble-border: rgba(255, 255, 255, 0.07);
 }
 
 .theme-black {
@@ -24,6 +27,9 @@
   --hover-bg: #222222;
   --input-bg: rgba(255, 255, 255, 0.1);
   --avatar-ring: #111111;
+  --composer-bg: #2A2A2A; /* neutral ChatGPT grey on pure black */
+  --user-bubble: #2A2A2A; /* muted grey bubble, matches the black theme */
+  --user-bubble-border: rgba(255, 255, 255, 0.08);
 }
 
 body {
@@ -139,29 +145,34 @@ body {
   background: linear-gradient(to top, transparent 55%, rgba(255, 255, 255, 0.05) 100%);
 }
 
-/* ---- Input glow (subtle) ---- */
+/* ---- Input glow — barely-there, only lifts on focus ---- */
 .input-glow {
   position: absolute;
   inset: -4px;
   border-radius: 30px;
-  background: rgba(100, 149, 237, 0.12);
+  background: rgba(100, 149, 237, 0.10);
   filter: blur(14px);
   pointer-events: none;
-  opacity: 0.18;
+  opacity: 0;
   transition: opacity 0.35s ease;
 }
-.input-wrap:focus-within .input-glow { opacity: 0.32; }
-/* Compact rounded pill — ChatGPT-style composer shape: shorter, more rounded,
-   flatter (no heavy blur halo) than the old tall bulky bar. */
+.input-wrap:focus-within .input-glow { opacity: 0.22; }
+/* Compact rounded pill — sits quietly in the environment; a hair lifted from
+   the bg with a faint neutral border, no blue shout until focus. */
 .input-card {
-  background-color: rgba(135, 135, 135, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--composer-bg); /* neutral grey, per theme */
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 28px;
-  backdrop-filter: blur(12px);
-  transition: border-color 0.3s ease;
+  transition: border-color 0.3s ease, background 0.3s ease;
 }
-.theme-black .input-card { background-color: rgba(60, 60, 60, 0.4); }
-.input-wrap:focus-within .input-card { border-color: rgba(100, 149, 237, 0.45); }
+.input-wrap:focus-within .input-card { border-color: rgba(100, 149, 237, 0.35); }
+
+/* user message bubble — muted elevated surface (ChatGPT-style), not a bright accent */
+.user-bubble {
+  background-color: var(--user-bubble);
+  border: 1px solid var(--user-bubble-border);
+  color: rgba(255, 255, 255, 0.92);
+}
 
 /* ---- Online dot on the sidebar avatar ---- */
 .avatar-dot {
@@ -188,6 +199,30 @@ body {
   background-color: #5a5a5a;
   transform: translateY(-3px);
   box-shadow: 0 8px 20px rgba(0,0,0,.35);
+}
+
+/* ---- Suggestion rows (welcome screen) — ChatGPT-style minimal icon+label ---- */
+.suggestion-row {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: transparent;
+  border: none; outline: none; cursor: pointer;
+  font-size: 15px;
+  color: var(--text-secondary);
+  text-align: left;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.suggestion-row:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+/* dismiss X hidden until the row is hovered (touch devices always show it) */
+.suggestion-x { opacity: 0; transition: opacity 0.15s ease; }
+.suggestion-row:hover .suggestion-x { opacity: 1; }
+@media (hover: none), (pointer: coarse) {
+  .suggestion-x { opacity: 1; }
 }
 
 /* ---- Mic listening ring ---- */
@@ -221,7 +256,8 @@ body {
   height: 100vh;
   width: 100%;
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  /* Favour the mission-stage visual slightly; ~54/46. */
+  grid-template-columns: 54fr 46fr;
   background: var(--bg-dark);
   color: var(--text-primary);
   overflow: hidden;
@@ -347,6 +383,21 @@ body {
   margin-bottom: 8px;
 }
 .auth-sub { font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.5); margin-bottom: 26px; }
+
+/* Sign-in heading — calm, single-weight, lets the left stage own the slogan. */
+.auth-eyebrow-plain {
+  display: block; margin-bottom: 10px;
+  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+  color: #6495ED;
+}
+.auth-hero-title {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.15; font-weight: 600; letter-spacing: -.02em;
+  color: rgba(255,255,255,.96);
+  margin-bottom: 26px;
+}
 
 .auth-or { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
 .auth-or-line { flex: 1; height: 1px; background: rgba(255,255,255,.1); }

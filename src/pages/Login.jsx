@@ -49,8 +49,8 @@ export default function Login() {
           <span className="auth-console-brand auth-brand">
             <img src="/deryk-logo.png" alt="DERYK" className="auth-brand-word" />
           </span>
-          <h1 className="auth-title">Sign in to DERYK</h1>
-          <p className="auth-sub">Your control center for autonomous missions.</p>
+          <span className="auth-eyebrow-plain">Welcome back</span>
+          <h1 className="auth-hero-title">Sign in to continue</h1>
 
           <GoogleButton onClick={handleGoogle} disabled={googleLoading}>
             {googleLoading ? 'Signing in…' : 'Continue with Google'}

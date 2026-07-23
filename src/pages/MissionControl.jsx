@@ -46,6 +46,13 @@ export default function MissionControl() {
       return new Set();
     }
   });
+  const [suggestions, setSuggestions] = useState([
+    { id: 'telemetry', icon: ActivitySquare, label: 'Diagnose a telemetry anomaly', iconClass: '' },
+    { id: 'fleet', icon: Zap, label: 'Plan a fleet mission', iconClass: 'rotate-180' },
+    { id: 'pims', icon: Clock, label: 'How PIMS retrieval works', iconClass: '' },
+  ]);
+
+  const dismissSuggestion = (id) => setSuggestions((prev) => prev.filter((s) => s.id !== id));
 
   // Active conversation
   const [activeChatId, setActiveChatId] = useState(null);
@@ -230,7 +237,7 @@ export default function MissionControl() {
     <div
       key={chat.id}
       onClick={() => openChat(chat.id)}
-      className={`fade-up flex justify-between items-center text-[0.9rem] cursor-pointer group transition-colors rounded-lg px-2 py-2 ${
+      className={`flex justify-between items-center text-[0.9rem] cursor-pointer group transition-colors rounded-lg px-2 py-2 ${
         chat.id === activeChatId ? 'text-white bg-white/10' : 'text-[#94A3B8] hover:text-white hover:bg-white/[0.06]'
       }`}
     >
@@ -271,6 +278,13 @@ export default function MissionControl() {
     <div className="input-wrap relative w-full max-w-[768px] mx-auto">
       <div className="input-glow" />
       <div className="input-card relative w-full min-h-[52px] flex items-end justify-between px-2 py-[9px]">
+        <button
+          title="Add files and more"
+          className="w-9 h-9 rounded-full flex items-center justify-center border-none bg-transparent outline-none text-white cursor-pointer hover:bg-white/10 transition-colors flex-shrink-0"
+        >
+          <Plus size={19} strokeWidth={1.75} />
+        </button>
+
         <textarea
           ref={textareaRef}
           rows={1}
@@ -394,19 +408,19 @@ export default function MissionControl() {
           {/* Main Menu — New chat leads, then the studios (ChatGPT-style nav group) */}
           {showFull && (
             <div className="flex flex-col gap-0.5 mt-1">
-              <div onClick={newChat} className="menu-item fade-up" style={{ animationDelay: '.02s' }}>
+              <div onClick={newChat} className="menu-item">
                 <Plus size={18} className="mr-3" />
                 <span className="text-[15px] font-medium">New chat</span>
               </div>
-              <div className="menu-item fade-up" style={{ animationDelay: '.08s' }}>
+              <div className="menu-item">
                 <ClipboardList size={18} className="mr-3" />
                 <span className="text-[15px] font-medium">Flight Records</span>
               </div>
-              <div className="menu-item fade-up" style={{ animationDelay: '.14s' }}>
+              <div className="menu-item">
                 <Activity size={18} className="mr-3" />
                 <span className="text-[15px] font-medium">Telemetry Studio</span>
               </div>
-              <div className="menu-item fade-up" style={{ animationDelay: '.2s' }}>
+              <div className="menu-item">
                 <Map size={18} className="mr-3" />
                 <span className="text-[15px] font-medium">Mission Studio</span>
               </div>
@@ -546,7 +560,7 @@ export default function MissionControl() {
                     <div
                       className={
                         m.role === 'user'
-                          ? 'max-w-[70%] min-w-0 rounded-[22px] px-4 py-2.5 text-base leading-6 whitespace-pre-wrap break-words bg-[#6495ED] text-[#0d1420] font-medium'
+                          ? 'user-bubble max-w-[70%] min-w-0 rounded-[22px] px-4 py-2.5 text-base leading-6 whitespace-pre-wrap break-words font-normal'
                           : 'max-w-full min-w-0 text-base leading-6 whitespace-pre-wrap break-words text-white/90'
                       }
                     >
@@ -568,27 +582,41 @@ export default function MissionControl() {
           </div>
         ) : (
           /* ---- Welcome / new-chat screen ---- */
-          <div className="flex-1 flex flex-col items-center justify-center relative z-10 w-full px-4 sm:px-8 pb-16 sm:pb-32">
-            <h1 className="fade-up d-1 font-semibold text-[28px] sm:text-[32px] mb-8 text-center text-white/90 tracking-tight">
+          <div className="flex-1 flex flex-col items-center justify-center relative z-10 w-full px-4 sm:px-8 pt-16 pb-8 sm:pb-16">
+            <h1 className="fade-up d-1 font-normal text-[24px] sm:text-[26px] mb-7 text-center text-white/95 tracking-tight">
               Hello {displayName}
             </h1>
 
             <div className="fade-up d-2 w-full">{composer}</div>
 
-            {/* Pill Suggestions */}
-            <div className="flex flex-wrap justify-center items-center gap-[22px] mt-8 w-full max-w-[768px]">
-              <button onClick={() => setMissionText('Diagnose a telemetry anomaly')} className="pill-button fade-up d-3">
-                <ActivitySquare size={16} />
-                Diagnose a telemetry anomaly
-              </button>
-              <button onClick={() => setMissionText('Plan a fleet mission')} className="pill-button fade-up d-4">
-                <Zap size={16} className="rotate-180" />
-                Plan a fleet mission
-              </button>
-              <button onClick={() => setMissionText('How PIMS retrieval works')} className="pill-button fade-up d-5">
-                <Clock size={16} />
-                How PIMS retrieval works
-              </button>
+            {/* Suggestions — ChatGPT-style minimal rows, dismissable via the hover X.
+                Fixed min-height reserves the row space so dismissing one doesn't
+                shift the heading/composer (ChatGPT keeps them anchored). */}
+            <div className="flex flex-col items-stretch gap-0.5 mt-3 w-full max-w-[768px] mx-auto min-h-[132px]">
+              {suggestions.map((s, i) => {
+                const Icon = s.icon;
+                return (
+                  <div
+                    key={s.id}
+                    onClick={() => setMissionText(s.label)}
+                    className={`suggestion-row group fade-up d-${i + 3}`}
+                  >
+                    <Icon size={18} strokeWidth={1.75} className={`text-[#6495ED] flex-shrink-0 ${s.iconClass}`} />
+                    <span className="flex-1">{s.label}</span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        dismissSuggestion(s.id);
+                      }}
+                      title="Remove suggestion"
+                      aria-label="Remove suggestion"
+                      className="suggestion-x flex-shrink-0 flex items-center justify-center rounded-md p-1 text-[#94A3B8] hover:text-white hover:bg-white/10 border-none bg-transparent outline-none cursor-pointer"
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
