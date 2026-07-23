@@ -30,7 +30,6 @@ export function MissionStage() {
         <span className="hud-scan" />
 
         <span className="hud-brand auth-brand">
-          <img src="/deryk-mark.png" alt="" className="auth-brand-mark" />
           <img src="/deryk-logo.png" alt="DERYK" className="auth-brand-word" />
         </span>
 

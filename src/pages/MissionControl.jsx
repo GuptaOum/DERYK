@@ -9,12 +9,12 @@ import {
   Map,
   Trash2,
   Plus,
+  Pin,
   Mic,
   ArrowUp,
   ActivitySquare,
   Zap,
   Clock,
-  AudioLines,
   Moon,
   Sun,
   ChevronDown,
@@ -39,6 +39,13 @@ export default function MissionControl() {
   const [missionText, setMissionText] = useState('');
   const [sending, setSending] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem('deryk-theme') || 'default');
+  const [pinnedIds, setPinnedIds] = useState(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem('deryk-pinned') || '[]'));
+    } catch {
+      return new Set();
+    }
+  });
 
   // Active conversation
   const [activeChatId, setActiveChatId] = useState(null);
@@ -161,11 +168,22 @@ export default function MissionControl() {
   };
 
   const handleInputKeyDown = (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
   };
+
+  // Auto-grow the composer textarea with its content, up to a max height —
+  // ChatGPT's composer behaviour — instead of a single-line input that just
+  // scrolls long text out of view.
+  const textareaRef = useRef(null);
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 208)}px`;
+  }, [missionText]);
 
   const { supported: micSupported, listening, start: startListening, stop: stopListening } =
     useSpeechRecognition({
@@ -191,55 +209,105 @@ export default function MissionControl() {
     }
   };
 
+  const togglePin = (chatId) => {
+    setPinnedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(chatId)) next.delete(chatId);
+      else next.add(chatId);
+      localStorage.setItem('deryk-pinned', JSON.stringify([...next]));
+      return next;
+    });
+  };
+
+  const pinnedChats = chats.filter((c) => pinnedIds.has(c.id));
+  const recentChats = chats.filter((c) => !pinnedIds.has(c.id));
+
   const inConversation = activeChatId !== null;
 
+  // One chat row — shared by the Pinned and Recents lists. `pinned` swaps the
+  // trailing action between unpin and pin, and shows a lead dot in the pinned list.
+  const chatRow = (chat, pinned) => (
+    <div
+      key={chat.id}
+      onClick={() => openChat(chat.id)}
+      className={`fade-up flex justify-between items-center text-[0.9rem] cursor-pointer group transition-colors rounded-lg px-2 py-2 ${
+        chat.id === activeChatId ? 'text-white bg-white/10' : 'text-[#94A3B8] hover:text-white hover:bg-white/[0.06]'
+      }`}
+    >
+      <span className="flex items-center min-w-0 flex-1 mr-2">
+        {pinned && <Pin size={12} className="mr-2 flex-shrink-0 text-[#6495ED] fill-[#6495ED]" />}
+        <span className="truncate">{chat.title}</span>
+      </span>
+      <div className="flex items-center flex-shrink-0 gap-0.5">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            togglePin(chat.id);
+          }}
+          title={pinned ? 'Unpin chat' : 'Pin chat'}
+          aria-label={pinned ? 'Unpin chat' : 'Pin chat'}
+          className={`chat-delete-btn flex items-center justify-center border-none bg-transparent outline-none cursor-pointer p-1 transition-colors ${
+            pinned ? 'text-[#6495ED] hover:text-white' : 'text-[#94A3B8] hover:text-white'
+          }`}
+        >
+          <Pin size={15} className={pinned ? 'fill-current' : ''} />
+        </button>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDeleteChat(chat.id);
+          }}
+          title="Delete chat"
+          aria-label="Delete chat"
+          className="chat-delete-btn flex items-center justify-center text-[#94A3B8] hover:text-red-400 border-none bg-transparent outline-none cursor-pointer p-1"
+        >
+          <Trash2 size={15} />
+        </button>
+      </div>
+    </div>
+  );
+
   const composer = (
-    <div className="input-wrap relative w-full max-w-[881px] mx-auto">
+    <div className="input-wrap relative w-full max-w-[768px] mx-auto">
       <div className="input-glow" />
-      <div className="input-card relative w-full h-[54px] sm:h-[83px] flex items-center justify-between px-3 sm:px-6">
-        <input
-          type="text"
-          placeholder="Heyy DERYK..."
+      <div className="input-card relative w-full min-h-[52px] flex items-end justify-between px-2 py-[9px]">
+        <textarea
+          ref={textareaRef}
+          rows={1}
+          placeholder="Message DERYK..."
           value={missionText}
           onChange={(e) => setMissionText(e.target.value)}
           onKeyDown={handleInputKeyDown}
-          className="flex-1 min-w-0 bg-transparent border-none outline-none text-base sm:text-lg font-semibold text-white placeholder:text-white/50"
+          className="flex-1 min-w-0 resize-none bg-transparent border-none outline-none text-base leading-6 font-normal text-white placeholder:text-white/50 ml-2 max-h-[208px] overflow-y-auto py-[5px]"
         />
 
-        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 ml-2 sm:ml-3">
+        <div className="flex items-center gap-1 flex-shrink-0 ml-2">
+          <button
+            onClick={micSupported ? toggleMic : undefined}
+            disabled={!micSupported}
+            title={
+              micSupported
+                ? listening
+                  ? 'Listening... click to stop'
+                  : 'Search by voice'
+                : 'Voice input is not supported in this browser'
+            }
+            className={`relative w-9 h-9 rounded-full flex items-center justify-center border-none bg-transparent outline-none transition-colors flex-shrink-0 ${
+              micSupported ? 'cursor-pointer hover:bg-white/10' : 'cursor-not-allowed opacity-40'
+            }`}
+          >
+            {listening && <span className="mic-ring" />}
+            <Mic size={19} strokeWidth={1.5} className={listening ? 'text-red-400' : 'text-white'} />
+          </button>
+
           <button
             onClick={handleSend}
             disabled={sending || !missionText.trim()}
             title="Send"
-            className="w-8 h-8 rounded-lg bg-[#6495ED] flex items-center justify-center hover:brightness-110 hover:-translate-y-px transition-all cursor-pointer border-none outline-none disabled:opacity-50 disabled:hover:translate-y-0 shadow-[0_4px_14px_rgba(100,149,237,0.35)]"
+            className="w-9 h-9 rounded-full bg-[#6495ED] flex items-center justify-center hover:brightness-110 transition-all cursor-pointer border-none outline-none disabled:opacity-40 flex-shrink-0"
           >
             <ArrowUp size={18} strokeWidth={2.5} className="text-[#1E1E1E]" />
           </button>
-
-          <span className="relative flex items-center justify-center ml-2">
-            {listening && <span className="mic-ring" />}
-            <Mic
-              size={20}
-              strokeWidth={1.5}
-              onClick={micSupported ? toggleMic : undefined}
-              title={
-                micSupported
-                  ? listening
-                    ? 'Listening... click to stop'
-                    : 'Search by voice'
-                  : 'Voice input is not supported in this browser'
-              }
-              className={`transition-colors relative ${
-                micSupported ? 'cursor-pointer hover:text-gray-200' : 'cursor-not-allowed opacity-40'
-              } ${listening ? 'text-red-400' : 'text-white'}`}
-            />
-          </span>
-
-          <AudioLines
-            size={20}
-            strokeWidth={1.5}
-            className="text-white cursor-pointer hover:text-gray-200 transition-colors ml-1"
-          />
         </div>
       </div>
     </div>
@@ -261,84 +329,115 @@ export default function MissionControl() {
         className={`sidebar-container fade-in ${showFull ? 'sidebar-expanded' : 'sidebar-collapsed'} ${mobileOpen ? 'sidebar-mobile-open' : ''} flex-shrink-0 flex flex-col justify-between`}
       >
         <div className="flex flex-col h-full overflow-hidden">
-          {/* Top section: Logo and toggles */}
-          <div className="flex items-center justify-between px-2 pt-2 pb-4">
+          {/* Top section: Logo and toggles — aligned to the main header band (52px) */}
+          <div className="flex items-center justify-between px-2 pb-4">
             {showFull ? (
-              <div className="flex flex-row justify-between items-center w-[230px] h-[52px] ml-[20px] mt-2 md:mt-[28px] gap-[87px]">
+              <div className="flex flex-row justify-between items-center w-[232px] h-[52px] ml-[14px] gap-[60px]">
                 <DerykLogo />
-                <div className="flex flex-row justify-between items-center w-[51px] h-[15px] gap-[17px] flex-none">
-                  <Search size={15} className="cursor-pointer text-[#938F8F] hover:text-white flex-none transition-colors" />
-                  <SidebarIcon
-                    size={19}
-                    className="cursor-pointer text-[#938F8F] hover:text-white flex-none transition-colors"
+                <div className="flex flex-row items-center gap-1 flex-none">
+                  <button
+                    title="Search"
+                    className="flex items-center justify-center w-7 h-7 rounded-md border-none bg-transparent outline-none cursor-pointer text-[#938F8F] hover:text-white hover:bg-white/10 transition-colors"
+                  >
+                    <Search size={16} strokeWidth={1.75} />
+                  </button>
+                  <button
+                    title="Collapse sidebar"
                     onClick={toggleSidebar}
-                  />
+                    className="flex items-center justify-center w-7 h-7 rounded-md border-none bg-transparent outline-none cursor-pointer text-[#938F8F] hover:text-white hover:bg-white/10 transition-colors"
+                  >
+                    <SidebarIcon size={16} strokeWidth={1.75} />
+                  </button>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center w-full gap-6 pt-4 mt-2 md:mt-[28px]">
-                <div className="flex items-center justify-center p-2 mb-4 w-[41px]">
+              <div className="flex flex-col items-center w-full gap-1">
+                <div className="flex items-center justify-center h-[52px] w-[34px]">
                   <img src="/sidebar-logo.png" alt="Logo" className="w-full h-auto object-cover" />
                 </div>
-                <SidebarIcon size={19} className="cursor-pointer text-[#938F8F] hover:text-white transition-colors" onClick={toggleSidebar} />
+                <button
+                  title="Expand sidebar"
+                  onClick={toggleSidebar}
+                  className="flex items-center justify-center w-9 h-9 rounded-lg border-none bg-transparent outline-none cursor-pointer text-[#938F8F] hover:text-white hover:bg-white/10 transition-colors mb-2"
+                >
+                  <SidebarIcon size={18} strokeWidth={1.75} />
+                </button>
+                <button
+                  title="New chat"
+                  onClick={newChat}
+                  className="flex items-center justify-center w-9 h-9 rounded-lg border-none bg-transparent outline-none cursor-pointer text-[#938F8F] hover:text-white hover:bg-white/10 transition-colors"
+                >
+                  <Plus size={18} strokeWidth={1.75} />
+                </button>
+                <button
+                  title="Flight Records"
+                  className="flex items-center justify-center w-9 h-9 rounded-lg border-none bg-transparent outline-none cursor-pointer text-[#938F8F] hover:text-white hover:bg-white/10 transition-colors"
+                >
+                  <ClipboardList size={18} strokeWidth={1.75} />
+                </button>
+                <button
+                  title="Telemetry Studio"
+                  className="flex items-center justify-center w-9 h-9 rounded-lg border-none bg-transparent outline-none cursor-pointer text-[#938F8F] hover:text-white hover:bg-white/10 transition-colors"
+                >
+                  <Activity size={18} strokeWidth={1.75} />
+                </button>
+                <button
+                  title="Mission Studio"
+                  className="flex items-center justify-center w-9 h-9 rounded-lg border-none bg-transparent outline-none cursor-pointer text-[#938F8F] hover:text-white hover:bg-white/10 transition-colors"
+                >
+                  <Map size={18} strokeWidth={1.75} />
+                </button>
               </div>
             )}
           </div>
 
-          {/* Main Menu */}
+          {/* Main Menu — New chat leads, then the studios (ChatGPT-style nav group) */}
           {showFull && (
-            <div className="flex flex-col gap-1 mt-2">
-              <div className="menu-item fade-up" style={{ animationDelay: '.05s' }}>
+            <div className="flex flex-col gap-0.5 mt-1">
+              <div onClick={newChat} className="menu-item fade-up" style={{ animationDelay: '.02s' }}>
+                <Plus size={18} className="mr-3" />
+                <span className="text-[15px] font-medium">New chat</span>
+              </div>
+              <div className="menu-item fade-up" style={{ animationDelay: '.08s' }}>
                 <ClipboardList size={18} className="mr-3" />
-                <span className="text-sm font-medium">Flight Records</span>
+                <span className="text-[15px] font-medium">Flight Records</span>
               </div>
-              <div className="menu-item fade-up" style={{ animationDelay: '.12s' }}>
+              <div className="menu-item fade-up" style={{ animationDelay: '.14s' }}>
                 <Activity size={18} className="mr-3" />
-                <span className="text-sm font-medium">Telemetry Studio</span>
+                <span className="text-[15px] font-medium">Telemetry Studio</span>
               </div>
-              <div className="menu-item fade-up" style={{ animationDelay: '.19s' }}>
+              <div className="menu-item fade-up" style={{ animationDelay: '.2s' }}>
                 <Map size={18} className="mr-3" />
-                <span className="text-sm font-medium">Mission Studio</span>
+                <span className="text-[15px] font-medium">Mission Studio</span>
               </div>
             </div>
           )}
 
-          {/* Chat History Section */}
+          {/* Chat History — Pinned then Recents, like ChatGPT */}
           {showFull && (
-            <div className="flex flex-col flex-1 mt-8 overflow-hidden">
-              <div
-                onClick={newChat}
-                className="flex items-center px-[18px] mb-6 text-[#94A3B8] hover:text-white cursor-pointer transition-colors"
-              >
-                <Plus size={16} className="mr-2" />
-                <span className="text-sm font-medium">New chat</span>
-              </div>
-              <div className="flex-1 overflow-y-auto overflow-x-hidden pb-4 flex flex-col gap-[27px] px-[18px]">
+            <div className="flex flex-col flex-1 mt-4 overflow-hidden">
+              <div className="flex-1 overflow-y-auto overflow-x-hidden pb-4 px-[10px]">
                 {chats.length === 0 && (
-                  <span className="text-[0.8rem] text-[#5b6472]">No missions yet — type one below to get started.</span>
+                  <span className="text-[0.85rem] text-[#5b6472] px-2">No missions yet — type one below to get started.</span>
                 )}
-                {chats.map((chat) => (
-                  <div
-                    key={chat.id}
-                    onClick={() => openChat(chat.id)}
-                    className={`fade-up flex justify-between items-center text-[0.85rem] cursor-pointer group transition-colors ${
-                      chat.id === activeChatId ? 'text-white' : 'text-[#94A3B8] hover:text-white'
-                    }`}
-                  >
-                    <span className="truncate mr-2 flex-1">{chat.title}</span>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteChat(chat.id);
-                      }}
-                      title="Delete chat"
-                      aria-label="Delete chat"
-                      className="chat-delete-btn flex-shrink-0 flex items-center justify-center text-[#94A3B8] hover:text-red-400 border-none bg-transparent outline-none cursor-pointer -m-2 p-2"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                ))}
+
+                {pinnedChats.length > 0 && (
+                  <>
+                    <span className="block px-2 mt-1 mb-1 text-[13px] font-medium text-[#8a93a3]">Pinned</span>
+                    <div className="flex flex-col gap-[2px] mb-3">
+                      {pinnedChats.map((chat) => chatRow(chat, true))}
+                    </div>
+                  </>
+                )}
+
+                {recentChats.length > 0 && (
+                  <>
+                    <span className="block px-2 mt-1 mb-1 text-[13px] font-medium text-[#8a93a3]">Recents</span>
+                    <div className="flex flex-col gap-[2px]">
+                      {recentChats.map((chat) => chatRow(chat, false))}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -403,7 +502,7 @@ export default function MissionControl() {
       <div className="main-content flex-1 flex flex-col relative min-w-0">
 
         {/* Header */}
-        <div className="fade-up flex justify-between items-center px-4 sm:px-6 h-[64px] w-full relative z-10 shrink-0">
+        <div className="fade-up flex justify-between items-center px-4 sm:px-6 h-[52px] w-full relative z-10 shrink-0">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen((o) => !o)}
@@ -441,15 +540,15 @@ export default function MissionControl() {
           /* ---- Conversation view ---- */
           <div className="flex-1 flex flex-col min-h-0 relative z-10">
             <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
-              <div className="mx-auto w-full max-w-[881px] flex flex-col gap-5">
+              <div className="mx-auto w-full max-w-[768px] flex flex-col gap-10">
                 {messages.map((m) => (
                   <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                      className={
                         m.role === 'user'
-                          ? 'bg-[#6495ED] text-[#0d1420] font-medium'
-                          : 'bg-white/[0.06] text-white/90 border border-white/[0.06]'
-                      }`}
+                          ? 'max-w-[70%] min-w-0 rounded-[22px] px-4 py-2.5 text-base leading-6 whitespace-pre-wrap break-words bg-[#6495ED] text-[#0d1420] font-medium'
+                          : 'max-w-full min-w-0 text-base leading-6 whitespace-pre-wrap break-words text-white/90'
+                      }
                     >
                       {m.content}
                     </div>
@@ -457,7 +556,7 @@ export default function MissionControl() {
                 ))}
                 {streamingReply !== null && (
                   <div className="flex justify-start">
-                    <div className="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap bg-white/[0.06] text-white/90 border border-white/[0.06]">
+                    <div className="max-w-full min-w-0 text-base leading-6 whitespace-pre-wrap break-words text-white/90">
                       {streamingReply || <span className="text-white/40">…</span>}
                     </div>
                   </div>
@@ -470,14 +569,14 @@ export default function MissionControl() {
         ) : (
           /* ---- Welcome / new-chat screen ---- */
           <div className="flex-1 flex flex-col items-center justify-center relative z-10 w-full px-4 sm:px-8 pb-16 sm:pb-32">
-            <h1 className="neuton-font fade-up d-1 font-normal text-3xl sm:text-4xl md:text-5xl mb-6 text-center">
+            <h1 className="fade-up d-1 font-semibold text-[28px] sm:text-[32px] mb-8 text-center text-white/90 tracking-tight">
               Hello {displayName}
             </h1>
 
             <div className="fade-up d-2 w-full">{composer}</div>
 
             {/* Pill Suggestions */}
-            <div className="flex flex-wrap justify-center items-center gap-[22px] mt-8 w-full max-w-[881px]">
+            <div className="flex flex-wrap justify-center items-center gap-[22px] mt-8 w-full max-w-[768px]">
               <button onClick={() => setMissionText('Diagnose a telemetry anomaly')} className="pill-button fade-up d-3">
                 <ActivitySquare size={16} />
                 Diagnose a telemetry anomaly

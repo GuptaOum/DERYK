@@ -67,8 +67,8 @@ body {
   .chat-delete-btn { opacity: 1; }
 }
 
-.sidebar-expanded { width: 290px; }
-.sidebar-collapsed { width: 68px; }
+.sidebar-expanded { width: 260px; }
+.sidebar-collapsed { width: 56px; }
 
 @media (max-width: 767px) {
   .sidebar-container {
@@ -142,23 +142,25 @@ body {
 /* ---- Input glow (subtle) ---- */
 .input-glow {
   position: absolute;
-  inset: -8px;
-  border-radius: 24px;
-  background: rgba(100, 149, 237, 0.14);
-  filter: blur(24px);
+  inset: -4px;
+  border-radius: 30px;
+  background: rgba(100, 149, 237, 0.12);
+  filter: blur(14px);
   pointer-events: none;
-  opacity: 0.25;
+  opacity: 0.18;
   transition: opacity 0.35s ease;
 }
-.input-wrap:focus-within .input-glow { opacity: 0.4; }
+.input-wrap:focus-within .input-glow { opacity: 0.32; }
+/* Compact rounded pill — ChatGPT-style composer shape: shorter, more rounded,
+   flatter (no heavy blur halo) than the old tall bulky bar. */
 .input-card {
-  background-color: rgba(135, 135, 135, 0.54);
-  border: 1px solid transparent;
-  border-radius: 25px;
+  background-color: rgba(135, 135, 135, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
   backdrop-filter: blur(12px);
   transition: border-color 0.3s ease;
 }
-.theme-black .input-card { background-color: rgba(90, 90, 90, 0.54); }
+.theme-black .input-card { background-color: rgba(60, 60, 60, 0.4); }
 .input-wrap:focus-within .input-card { border-color: rgba(100, 149, 237, 0.45); }
 
 /* ---- Online dot on the sidebar avatar ---- */
@@ -225,10 +227,9 @@ body {
   overflow: hidden;
 }
 
-/* company mark + wordmark, locked up together */
-.auth-brand { display: inline-flex; align-items: center; gap: 16px; }
-.auth-brand-mark { height: 52px; width: auto; object-fit: contain; }
-.auth-brand-word { height: 38px; width: auto; object-fit: contain; }
+/* wordmark only — icon mark removed, sized up to fill the lockup on its own */
+.auth-brand { display: inline-flex; align-items: center; }
+.auth-brand-word { height: 44px; width: auto; object-fit: contain; }
 
 /* ---- Left: mission stage (background video placeholder + HUD overlay) ---- */
 .auth-stage {
@@ -237,13 +238,21 @@ body {
   background-color: #090D13;
 }
 /* Framed to sit exactly inside the corner brackets (same inset as .auth-hud),
-   like footage playing inside a HUD viewport rather than filling the stage. */
+   like footage playing inside a HUD viewport rather than filling the stage.
+   Masked to fade out at its own edges so it dissolves into the frame instead
+   of cutting off hard. */
 .auth-stage-video {
   position: absolute; inset: clamp(20px, 3vw, 40px);
   width: calc(100% - clamp(40px, 6vw, 80px));
   height: calc(100% - clamp(40px, 6vw, 80px));
   object-fit: cover;
   z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%),
+    linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%),
+    linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+  mask-composite: intersect;
 }
 /* cool depth wash — still full-bleed so the bezel outside the frame reads as
    part of the same surface, not a mismatched border. */
@@ -251,7 +260,7 @@ body {
   content: '';
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
-    radial-gradient(120% 90% at 12% 8%, rgba(0,166,255,.10), transparent 55%),
+    radial-gradient(120% 90% at 12% 8%, rgba(100,149,237,.10), transparent 55%),
     linear-gradient(180deg, rgba(7,11,17,.30) 0%, rgba(7,11,17,.72) 100%);
 }
 
@@ -260,7 +269,7 @@ body {
   position: absolute; inset: clamp(20px, 3vw, 40px);
   z-index: 2; pointer-events: none;
 }
-.hud-corner { position: absolute; width: 22px; height: 22px; border: 1.5px solid rgba(0,166,255,.55); }
+.hud-corner { position: absolute; width: 22px; height: 22px; border: 1.5px solid rgba(100,149,237,.55); }
 .hud-corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
 .hud-corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
 .hud-corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
@@ -269,7 +278,7 @@ body {
 /* slow scan line — single subtle sweep, reads as a live sim feed */
 .hud-scan {
   position: absolute; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(0,166,255,.45), transparent);
+  background: linear-gradient(90deg, transparent, rgba(100,149,237,.45), transparent);
   animation: hudScan 7s ease-in-out infinite;
 }
 @keyframes hudScan { 0%,100% { top: 6%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 94%; } }
@@ -284,7 +293,7 @@ body {
   display: inline-block; margin-bottom: 14px;
   font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
   font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
-  color: rgba(0,166,255,.85);
+  color: rgba(100,149,237,.85);
 }
 .hud-tagline h2 {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
@@ -360,9 +369,9 @@ body {
 }
 .lg-field::placeholder { color: rgba(255,255,255,.34); }
 .lg-field:focus {
-  border-color: rgba(0,166,255,.55);
+  border-color: rgba(100,149,237,.55);
   background: rgba(255,255,255,.05);
-  box-shadow: 0 0 0 3px rgba(0,166,255,.12);
+  box-shadow: 0 0 0 3px rgba(100,149,237,.12);
 }
 
 .auth-primary {
@@ -370,8 +379,8 @@ body {
   width: 100%;
   border: none; outline: none; cursor: pointer;
   border-radius: 8px;
-  background: #00A6FF;
-  color: #04121C;
+  background: #6495ED;
+  color: #1E1E1E;
   padding: 12px 14px;
   font-size: 14px; font-weight: 600; letter-spacing: .01em;
   transition: filter .2s ease, transform .12s ease;
@@ -387,14 +396,13 @@ body {
   font-size: 12px; color: rgba(255,255,255,.34); line-height: 1.5;
 }
 .auth-alt { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,.5); }
-.auth-alt a { color: #00A6FF; }
+.auth-alt a { color: #6495ED; }
 .auth-alt a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* brand lockup shown inside the console only when the stage is hidden.
    Smaller than the stage lockup so it sits calmly above the sign-in copy. */
-.auth-console-brand { display: none; gap: 11px; margin-bottom: 30px; }
-.auth-console-brand .auth-brand-mark { height: 32px; }
-.auth-console-brand .auth-brand-word { height: 23px; }
+.auth-console-brand { display: none; margin-bottom: 30px; }
+.auth-console-brand .auth-brand-word { height: 27px; }
 
 /* Below this width the split gets cramped, so drop the mission stage entirely
    and show just the plain login (Google + email), centred with the logo. */
