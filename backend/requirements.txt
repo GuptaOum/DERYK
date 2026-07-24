@@ -9,3 +9,4 @@ pydantic[email]
 google-auth
 requests
 langgraph
+websockets

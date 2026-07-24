@@ -1,12 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Neuton:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=Playfair+Display:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Ethnocentric';
+  src: url('/fonts/Ethnocentric-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg-dark: #070B11;
   --sidebar-bg: #0A0F18; /* navy lifted a hair from the bg so the rail is part of the same environment */
   --border-color: #141B27;
   --accent-blue: #0284C7;
-  --text-primary: #F8FAFC;
+  --text-primary: #FFFFFF;
   --text-secondary: #94A3B8;
   --hover-bg: #1E293B;
   --input-bg: rgba(255, 255, 255, 0.08);
@@ -101,7 +109,7 @@ body {
   cursor: pointer;
   transition: background 0.2s, color 0.2s, transform 0.2s;
   border-radius: 6px;
-  margin: 2px 12px;
+  margin: 2px 8px;
 }
 .menu-item:hover {
   background-color: var(--hover-bg);
@@ -236,6 +244,7 @@ body {
 
 /* ---- Entrance ---- */
 .fade-up { animation: fadeUp 0.6s ease both; }
+.hello-heading { font-family: 'Ethnocentric', 'Inter', sans-serif; }
 .fade-in { animation: fadeIn 0.5s ease both; }
 .d-1 { animation-delay: .1s; }
 .d-2 { animation-delay: .2s; }
@@ -354,6 +363,71 @@ body {
   text-shadow: 0 0 10px rgba(255,255,255,.16);
 }
 
+/* ---- Live Mission View panel (Mission Control) ---- */
+.mission-view-panel {
+  position: relative;
+  margin: 0 16px 16px;
+  height: 340px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #050810;
+  border: 1px solid var(--border-color);
+}
+.mission-view-panel canvas { display: block; width: 100%; height: 100%; }
+.mission-view-panel .hud-corner { border-color: rgba(100,149,237,.4); width: 16px; height: 16px; z-index: 3; }
+
+.mission-view-toolbar {
+  position: absolute; top: 8px; left: 8px; right: 8px; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  pointer-events: none;
+}
+.mission-view-modes {
+  display: flex; gap: 4px; pointer-events: auto;
+  background: rgba(7,11,17,.7); border: 1px solid var(--border-color);
+  border-radius: 8px; padding: 3px;
+}
+.mission-view-mode-btn {
+  display: flex; align-items: center; gap: 6px;
+  border: none; background: transparent; cursor: pointer;
+  color: var(--text-secondary); font-size: 12px; padding: 5px 10px; border-radius: 6px;
+  transition: background 0.2s, color 0.2s;
+}
+.mission-view-mode-btn:hover { color: var(--text-primary); }
+.mission-view-mode-btn.active { background: var(--hover-bg); color: var(--text-primary); }
+.mission-view-mode-btn span { white-space: nowrap; }
+
+.mission-view-status {
+  display: flex; align-items: center; gap: 6px; pointer-events: auto;
+  font-size: 11px; text-transform: capitalize; color: var(--text-secondary);
+  background: rgba(7,11,17,.7); border: 1px solid var(--border-color);
+  border-radius: 8px; padding: 5px 10px;
+}
+.mission-view-dot { width: 6px; height: 6px; border-radius: 50%; background: #64748B; flex-shrink: 0; }
+.mission-view-dot.live { background: #34D399; animation: dotPulse 1.6s ease-in-out infinite; }
+
+.mission-view-close {
+  display: flex; align-items: center; justify-content: center; pointer-events: auto;
+  width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border-color);
+  background: rgba(7,11,17,.7); color: var(--text-secondary); cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.mission-view-close:hover { color: var(--text-primary); background: var(--hover-bg); }
+
+.mission-view-telemetry {
+  position: absolute; left: 8px; bottom: 8px; z-index: 4;
+  display: flex; gap: 12px; font-size: 11px; color: rgba(255,255,255,.75);
+  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  background: rgba(7,11,17,.7); border: 1px solid var(--border-color);
+  border-radius: 8px; padding: 5px 10px;
+}
+.mission-view-pointcount {
+  position: absolute; right: 8px; bottom: 8px; z-index: 4;
+  font-size: 11px; color: rgba(255,255,255,.6);
+  font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  background: rgba(7,11,17,.7); border: 1px solid var(--border-color);
+  border-radius: 8px; padding: 5px 10px;
+}
+
 /* ---- Right: operator console ---- */
 .auth-console {
   position: relative;
@@ -392,10 +466,10 @@ body {
   color: #6495ED;
 }
 .auth-hero-title {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: clamp(24px, 2.4vw, 30px);
-  line-height: 1.15; font-weight: 600; letter-spacing: -.02em;
-  color: rgba(255,255,255,.96);
+  line-height: 1.15; font-weight: 600; letter-spacing: -.01em;
+  color: #FFFFFF;
   margin-bottom: 26px;
 }
 

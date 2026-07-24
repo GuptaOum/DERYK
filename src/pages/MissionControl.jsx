@@ -20,11 +20,13 @@ import {
   ChevronDown,
   LogOut,
   X,
-  Settings
+  Settings,
+  Radar
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
+import MissionView from '../components/MissionView';
 
 const DerykLogo = () => (
   <img src="/sidebar-logo.png" alt="DERYK Logo" className="w-[41px] h-[52px] object-cover flex-none" />
@@ -35,6 +37,7 @@ export default function MissionControl() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [missionViewOpen, setMissionViewOpen] = useState(false);
   const [chats, setChats] = useState([]);
   const [missionText, setMissionText] = useState('');
   const [sending, setSending] = useState(false);
@@ -346,7 +349,7 @@ export default function MissionControl() {
           {/* Top section: Logo and toggles — aligned to the main header band (52px) */}
           <div className="flex items-center justify-between px-2 pb-4">
             {showFull ? (
-              <div className="flex flex-row justify-between items-center w-[232px] h-[52px] ml-[14px] gap-[60px]">
+              <div className="flex flex-row justify-between items-center w-[232px] h-[52px] ml-0 gap-[60px]">
                 <DerykLogo />
                 <div className="flex flex-row items-center gap-1 flex-none">
                   <button
@@ -408,21 +411,21 @@ export default function MissionControl() {
           {/* Main Menu — New chat leads, then the studios (ChatGPT-style nav group) */}
           {showFull && (
             <div className="flex flex-col gap-0.5 mt-1">
-              <div onClick={newChat} className="menu-item">
-                <Plus size={18} className="mr-3" />
-                <span className="text-[15px] font-medium">New chat</span>
+              <div onClick={newChat} className="menu-item overflow-hidden">
+                <Plus size={18} className="mr-3 flex-none" />
+                <span className="text-[15px] font-medium whitespace-nowrap">New chat</span>
               </div>
-              <div className="menu-item">
-                <ClipboardList size={18} className="mr-3" />
-                <span className="text-[15px] font-medium">Flight Records</span>
+              <div className="menu-item overflow-hidden">
+                <ClipboardList size={18} className="mr-3 flex-none" />
+                <span className="text-[15px] font-medium whitespace-nowrap">Flight Records</span>
               </div>
-              <div className="menu-item">
-                <Activity size={18} className="mr-3" />
-                <span className="text-[15px] font-medium">Telemetry Studio</span>
+              <div className="menu-item overflow-hidden">
+                <Activity size={18} className="mr-3 flex-none" />
+                <span className="text-[15px] font-medium whitespace-nowrap">Telemetry Studio</span>
               </div>
-              <div className="menu-item">
-                <Map size={18} className="mr-3" />
-                <span className="text-[15px] font-medium">Mission Studio</span>
+              <div className="menu-item overflow-hidden">
+                <Map size={18} className="mr-3 flex-none" />
+                <span className="text-[15px] font-medium whitespace-nowrap">Mission Studio</span>
               </div>
             </div>
           )}
@@ -430,14 +433,14 @@ export default function MissionControl() {
           {/* Chat History — Pinned then Recents, like ChatGPT */}
           {showFull && (
             <div className="flex flex-col flex-1 mt-4 overflow-hidden">
-              <div className="flex-1 overflow-y-auto overflow-x-hidden pb-4 px-[10px]">
+              <div className="flex-1 overflow-y-auto overflow-x-hidden pb-4 pl-[6px] pr-[10px]">
                 {chats.length === 0 && (
-                  <span className="text-[0.85rem] text-[#5b6472] px-2">No missions yet — type one below to get started.</span>
+                  <span className="block text-[0.85rem] text-[#5b6472] px-2 whitespace-nowrap overflow-hidden">No missions yet — type one below to get started.</span>
                 )}
 
                 {pinnedChats.length > 0 && (
                   <>
-                    <span className="block px-2 mt-1 mb-1 text-[13px] font-medium text-[#8a93a3]">Pinned</span>
+                    <span className="block px-2 mt-1 mb-1 text-[13px] font-medium text-[#8a93a3] whitespace-nowrap overflow-hidden">Pinned</span>
                     <div className="flex flex-col gap-[2px] mb-3">
                       {pinnedChats.map((chat) => chatRow(chat, true))}
                     </div>
@@ -446,7 +449,7 @@ export default function MissionControl() {
 
                 {recentChats.length > 0 && (
                   <>
-                    <span className="block px-2 mt-1 mb-1 text-[13px] font-medium text-[#8a93a3]">Recents</span>
+                    <span className="block px-2 mt-1 mb-1 text-[13px] font-medium text-[#8a93a3] whitespace-nowrap overflow-hidden">Recents</span>
                     <div className="flex flex-col gap-[2px]">
                       {recentChats.map((chat) => chatRow(chat, false))}
                     </div>
@@ -529,7 +532,7 @@ export default function MissionControl() {
             <img
               src="/new-logo.png"
               alt="DERYK Logo"
-              className="h-[14px] w-auto object-contain brightness-0 invert opacity-90 ml-2"
+              className="h-[14px] w-auto object-contain brightness-0 invert opacity-100 drop-shadow-[0_0_3px_rgba(255,255,255,0.3)] ml-2"
             />
           </div>
           {/* Desktop: controls live in the header. On mobile they move into the
@@ -540,6 +543,13 @@ export default function MissionControl() {
               <ChevronDown size={14} />
             </div>
             <button
+              onClick={() => setMissionViewOpen((o) => !o)}
+              title={missionViewOpen ? 'Hide mission view' : 'Show live mission view'}
+              className={`transition-colors cursor-pointer border-none outline-none bg-transparent p-0 flex items-center ${missionViewOpen ? 'text-white' : 'text-gray-400 hover:text-white'}`}
+            >
+              <Radar size={20} />
+            </button>
+            <button
               onClick={toggleTheme}
               title={theme === 'default' ? 'Switch to black theme' : 'Switch to default theme'}
               className="text-gray-400 hover:text-white transition-colors cursor-pointer border-none outline-none bg-transparent p-0 flex items-center"
@@ -549,6 +559,8 @@ export default function MissionControl() {
             <Bell size={22} className="text-gray-400 cursor-pointer hover:text-white transition-colors" />
           </div>
         </div>
+
+        {missionViewOpen && <MissionView onClose={() => setMissionViewOpen(false)} />}
 
         {inConversation ? (
           /* ---- Conversation view ---- */
@@ -561,7 +573,7 @@ export default function MissionControl() {
                       className={
                         m.role === 'user'
                           ? 'user-bubble max-w-[70%] min-w-0 rounded-[22px] px-4 py-2.5 text-base leading-6 whitespace-pre-wrap break-words font-normal'
-                          : 'max-w-full min-w-0 text-base leading-6 whitespace-pre-wrap break-words text-white/90'
+                          : 'max-w-full min-w-0 text-base leading-6 whitespace-pre-wrap break-words text-white'
                       }
                     >
                       {m.content}
@@ -570,7 +582,7 @@ export default function MissionControl() {
                 ))}
                 {streamingReply !== null && (
                   <div className="flex justify-start">
-                    <div className="max-w-full min-w-0 text-base leading-6 whitespace-pre-wrap break-words text-white/90">
+                    <div className="max-w-full min-w-0 text-base leading-6 whitespace-pre-wrap break-words text-white">
                       {streamingReply || <span className="text-white/40">…</span>}
                     </div>
                   </div>
@@ -583,7 +595,7 @@ export default function MissionControl() {
         ) : (
           /* ---- Welcome / new-chat screen ---- */
           <div className="flex-1 flex flex-col items-center justify-center relative z-10 w-full px-4 sm:px-8 pt-16 pb-8 sm:pb-16">
-            <h1 className="fade-up d-1 font-normal text-[24px] sm:text-[26px] mb-7 text-center text-white/95 tracking-tight">
+            <h1 className="fade-up d-1 font-normal text-[24px] sm:text-[26px] mb-7 text-center text-white tracking-tight">
               Hello {displayName}
             </h1>
 

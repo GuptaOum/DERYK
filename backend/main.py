@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from agents.graph import run_agent
 from database import Base, engine, get_db
 from firebase_auth import verify_firebase_id_token
+from mission_view import router as mission_view_router
 from models import Chat, Message, User
 from schemas import (
     ChatCreate,
@@ -42,6 +43,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(mission_view_router)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login", auto_error=False)
 
