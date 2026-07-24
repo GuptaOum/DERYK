@@ -10,3 +10,4 @@ google-auth
 requests
 langgraph
 websockets
+httpx
